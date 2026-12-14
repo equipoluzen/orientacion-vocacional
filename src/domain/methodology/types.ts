@@ -59,7 +59,11 @@ export type BipolarItem = BaseItem & {
   left: { label: string; signals: Signals };
   right: { label: string; signals: Signals };
 };
-export type OpenItem = BaseItem & { format: "open"; placeholder?: string };
+/**
+ * Abierta. Con `stem`, es una frase para completar ("Me enoja mucho cuando…"):
+ * se siente menos como una pregunta de test y deja hablar a la persona.
+ */
+export type OpenItem = BaseItem & { format: "open"; placeholder?: string; stem?: string };
 
 export type Item = ChoiceItem | MultiItem | LikertItem | BipolarItem | OpenItem;
 

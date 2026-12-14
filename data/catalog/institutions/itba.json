@@ -24,5 +24,14 @@
       "Ing. Mecánica", "Ing. en Petróleo", "Ing. en Biotecnología", "Lic. en Negocios y Tecnología",
       "Ing. Electrónica", "Ing. Informática", "Ing. Naval", "Ing. Química", "Bioingeniería"
     ] }
-  ]
+  ],
+  "programDetails": {
+    "Lic. en Ciencias del Comportamiento": {"durationText":"4 años","detailSource":"https://www.itba.edu.ar/grado/licenciatura-en-ciencias-del-comportamiento/","detailRetrievedAt":"2026-12-14","reviewNote":"Página no usa la palabra título; nombre de carrera: Licenciatura en Ciencias del Comportamiento."},
+    "Ing. Química": {"durationText":"5 años","degreeTitle":"Ingeniero/a Químico","detailSource":"https://www.itba.edu.ar/grado/ingenieria-quimica/","detailRetrievedAt":"2026-12-14"},
+    "Ing. Civil": {"durationText":"5 años","degreeTitle":"Ingeniero/a Civil","detailSource":"https://www.itba.edu.ar/grado/ingenieria-civil/","detailRetrievedAt":"2026-12-14"},
+    "Ing. Electrónica": {"durationText":"5 años","degreeTitle":"Ingeniero/a Electrónico","detailSource":"https://www.itba.edu.ar/grado/ingenieria-electronica/","detailRetrievedAt":"2026-12-14"},
+    "Ing. Industrial": {"durationText":"5 años (10 cuatrimestres)","detailSource":"https://www.itba.edu.ar/grado/ingenieria-industrial/","detailRetrievedAt":"2026-12-14","reviewNote":"Título no declarado explícitamente en la página."},
+    "Ing. Mecánica": {"durationText":"5 años, 10 cuatrimestres","detailSource":"https://www.itba.edu.ar/grado/ingenieria-mecanica/","detailRetrievedAt":"2026-12-14","reviewNote":"Título no declarado explícitamente en la página."},
+    "Ing. Informática": {"durationText":"5 años","detailSource":"https://www.itba.edu.ar/grado/ingenieria-informatica/","detailRetrievedAt":"2026-12-14","reviewNote":"Título no declarado explícitamente en la página."}
+  }
 }

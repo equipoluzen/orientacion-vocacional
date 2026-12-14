@@ -35,5 +35,15 @@
       "Licenciatura en Resolución de Conflictos y Mediación (Ciclo de Complementación)",
       "Licenciatura en Música Autóctona, Clásica y Popular de América (Ciclo de Complementación)"
     ] }
-  ]
+  ],
+  "programDetails": {
+    "Licenciatura en Ciencias de la Educación": {"durationText":"Cuatro cuatrimestres con un ritmo ideal de tres / cuatro asignaturas por cuatrimestre","degreeTitle":"Licenciado en Ciencias de la Educación","detailSource":"https://www.untref.edu.ar/carrera/ciencias-de-la-educacion","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Duración corta: probablemente ciclo de complementación (no explicitado en lo leído)."},
+    "Licenciatura en Historia": {"durationText":"cuatro años (extensión prevista, incluye Tesina)","degreeTitle":"Licenciado en Historia","detailSource":"https://www.untref.edu.ar/carrera/historia","detailRetrievedAt":"2026-12-14"},
+    "Licenciatura en Letras": {"durationText":"cuatro años y medio de duración (2280 horas)","degreeTitle":"Licenciada en Letras","detailSource":"https://www.untref.edu.ar/carrera/licenciatura-en-letras","detailRetrievedAt":"2026-12-14","reviewNote":"Tramo intermedio de 2 años y medio: Técnica en Procesos de Edición."},
+    "Licenciatura en Enfermería": {"durationText":"5 años (tecnicatura de 3 años + 2 años de licenciatura)","degreeTitle":"Licenciada/o en Enfermería","detailSource":"https://www.untref.edu.ar/carrera/enfermeria","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio a los 3 años: Enfermera/o."},
+    "Licenciatura en Nutrición": {"durationText":"cinco años (10 cuatrimestres)","degreeTitle":"Licenciado en Nutrición","detailSource":"https://www.untref.edu.ar/carrera/licenciatura-en-nutricion","detailRetrievedAt":"2026-12-14"},
+    "Licenciatura en Administración Pública": {"durationText":"2 años de tecnicatura + 2 años de licenciatura (graduarse como licenciado demanda aproximadamente seis años)","degreeTitle":"Licenciado en Administración Pública","detailSource":"https://www.untref.edu.ar/carrera/administracion-publica","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Técnico en Políticas Públicas. La duración nominal (4 años) se deduce de los dos ciclos; la página aclara ~6 años reales."},
+    "Licenciatura en Administración de Empresas": {"durationText":"entre cuatro y cinco años","degreeTitle":"Licenciado en Administración de Empresas","detailSource":"https://www.untref.edu.ar/carrera/administracion-de-empresas","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Técnico en Administración de Empresas."},
+    "Licenciatura en Administración y Gestión de Políticas Sociales": {"durationText":"entre cuatro y cinco años","degreeTitle":"Licenciado en Administración y Gestión de Políticas Sociales","detailSource":"https://www.untref.edu.ar/carrera/administracion-y-gestion-de-politicas-sociales","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Técnico en Políticas Públicas."}
+  }
 }

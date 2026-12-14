@@ -39,5 +39,8 @@
       "Ingeniería en Inteligencia Artificial", "Ingeniería en Biotecnología", "Ingeniería Industrial",
       "Ingeniería en Tecnologías Sustentables"
     ] }
-  ]
+  ],
+  "programDetails": {
+    "Ingeniería Industrial": {"degreeTitle":"Ingeniero/a Industrial","detailSource":"https://www.udesa.edu.ar/escuela-de-ingenieria/ingenieria-industrial","detailRetrievedAt":"2026-12-14","reviewNote":"Página dice Título a otorgar: Ingeniero/a Industrial; no indica duración."}
+  }
 }

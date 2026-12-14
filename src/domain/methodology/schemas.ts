@@ -43,7 +43,12 @@ const GeneratedItemSchema = z.discriminatedUnion("format", [
       .max(6),
   }),
   z.object({ ...genBase, format: z.literal("likert"), signals }),
-  z.object({ ...genBase, format: z.literal("open"), placeholder: z.string().max(120).optional() }),
+  z.object({
+    ...genBase,
+    format: z.literal("open"),
+    placeholder: z.string().max(120).optional(),
+    stem: z.string().max(120).optional(),
+  }),
 ]);
 
 export const ResponseSchema = z.object({

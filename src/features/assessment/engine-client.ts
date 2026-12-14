@@ -12,6 +12,7 @@ import { nextStep } from "@/domain/methodology/engine";
 import { overallCoverage } from "@/domain/methodology/profile";
 import type { Item, Onboarding, ResponseRecord } from "@/domain/methodology/types";
 import { buildReport } from "@/domain/report/build-report";
+import { loadSession } from "./session";
 import type { AITrace, Report } from "@/domain/report/types";
 
 export const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
@@ -21,8 +22,16 @@ export type NextResult = {
   step: { type: "item"; item: Item; reason: string } | { type: "done" };
   progress: { overall: number; dimensions: { id: string; label: string; ratio: number }[] };
   wellbeing: boolean;
+  /** Con IA activa se puede responder con palabras propias en cualquier pregunta. */
+  aiActive?: boolean;
   trace: AITrace[];
 };
+
+/** El id del recorrido permite limitar pedidos por persona aunque todo un curso comparta IP. */
+function runHeaders(): HeadersInit {
+  const runId = loadSession()?.runId;
+  return { "content-type": "application/json", ...(runId ? { "x-run-id": runId } : {}) };
+}
 
 type State = { onboarding: Onboarding; responses: ResponseRecord[]; aiTrace?: AITrace[] };
 
@@ -30,7 +39,7 @@ export async function requestNext(state: State): Promise<NextResult> {
   if (!STATIC_MODE) {
     const res = await fetch("/api/assessment/next", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: runHeaders(),
       body: JSON.stringify({ onboarding: state.onboarding, responses: state.responses }),
     });
     if (!res.ok) throw new Error(String(res.status));
@@ -45,6 +54,7 @@ export async function requestNext(state: State): Promise<NextResult> {
       dimensions: DIMENSIONS.map((d) => ({ id: d.id, label: d.short, ratio: profile.coverage[d.id].ratio })),
     },
     wellbeing: false,
+    aiActive: false,
     trace: [],
   };
 }
@@ -53,7 +63,7 @@ export async function requestReport(state: State): Promise<Report> {
   if (!STATIC_MODE) {
     const res = await fetch("/api/assessment/report", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: runHeaders(),
       body: JSON.stringify({ onboarding: state.onboarding, responses: state.responses, aiTrace: state.aiTrace ?? [] }),
     });
     if (!res.ok) throw new Error(String(res.status));

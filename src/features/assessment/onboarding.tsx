@@ -9,6 +9,10 @@ import type { Onboarding as OnboardingData } from "@/domain/methodology/types";
 import { ChoiceChip, FlowShell } from "./flow-shell";
 import { saveSession } from "./session";
 import { STATIC_MODE } from "./engine-client";
+import { isMinor, PILOT_CONSENT } from "@/domain/consent";
+import { useMe } from "@/features/account/use-me";
+import { newRunId, track } from "@/features/pilot/track";
+import { ThemeChoices } from "@/features/theme/theme-picker";
 
 const EDADES = [["15", "15"], ["16", "16"], ["17", "17"], ["18", "18"], ["otra", "Otra edad"]] as const;
 const ANIOS = [["3", "3.º"], ["4", "4.º"], ["5", "5.º"], ["6", "6.º"], ["egresado", "Ya terminé"], ["otro", "Otro"]] as const;
@@ -25,14 +29,26 @@ export function Onboarding() {
   const [areas, setAreas] = useState<FacetKey[]>([]);
   const [aceptaIA, setAceptaIA] = useState(true);
   const [entiende, setEntiende] = useState(false);
+  const [adultoSabe, setAdultoSabe] = useState(false);
+  const [me] = useMe();
+  const inPilot = Boolean(me?.pilot?.cohort);
+  const needsGuardian = inPilot && Boolean(edad && isMinor(edad));
 
   const toggleArea = (k: FacetKey) =>
     setAreas((a) => (a.includes(k) ? a.filter((x) => x !== k) : a.length < 4 ? [...a, k] : a));
 
-  const canNext = [Boolean(edad && anio), Boolean(zona), true, entiende][step];
+  const canNext = [Boolean(edad && anio), Boolean(zona), true, entiende && (!needsGuardian || adultoSabe)][step];
 
   function start() {
-    saveSession({ onboarding: { edad: edad!, anio: anio!, zona: zona!, areasConocidas: areas, aceptaIA: STATIC_MODE ? false : aceptaIA }, responses: [] });
+    const ia = STATIC_MODE ? false : aceptaIA;
+    saveSession({
+      onboarding: { edad: edad!, anio: anio!, zona: zona!, areasConocidas: areas, aceptaIA: ia },
+      responses: [],
+      runId: newRunId(),
+      startedAt: Date.now(),
+      pilot: inPilot,
+    });
+    track("start", { meta: { ai: ia, age: edad! } });
     router.push("/explorar/test");
   }
 
@@ -53,7 +69,7 @@ export function Onboarding() {
               <legend className="text-[15px] font-semibold">¿Cuántos años tenés?</legend>
               <div className="mt-3 flex flex-wrap gap-2">
                 {EDADES.map(([v, l]) => (
-                  <ChoiceChip key={v} selected={edad === v} onClick={() => setEdad(v)} className="min-w-16 text-center">{l}</ChoiceChip>
+                  <ChoiceChip key={v} selected={edad === v} onClick={() => setEdad(v)} mark={false} className="min-w-16 text-center">{l}</ChoiceChip>
                 ))}
               </div>
             </fieldset>
@@ -61,9 +77,14 @@ export function Onboarding() {
               <legend className="text-[15px] font-semibold">¿En qué año del secundario estás?</legend>
               <div className="mt-3 flex flex-wrap gap-2">
                 {ANIOS.map(([v, l]) => (
-                  <ChoiceChip key={v} selected={anio === v} onClick={() => setAnio(v)} className="min-w-16 text-center">{l}</ChoiceChip>
+                  <ChoiceChip key={v} selected={anio === v} onClick={() => setAnio(v)} mark={false} className="min-w-16 text-center">{l}</ChoiceChip>
                 ))}
               </div>
+            </fieldset>
+            <fieldset className="mt-8">
+              <legend className="text-[15px] font-semibold">¿Con qué colores querés explorar?</legend>
+              <p className="mt-1 text-[14px] text-[var(--text-muted)]">Elegí el que más te guste. Lo podés cambiar cuando quieras desde arriba.</p>
+              <ThemeChoices className="mt-3 max-w-md" />
             </fieldset>
           </>
         )}
@@ -114,7 +135,7 @@ export function Onboarding() {
               </p>
             ) : (
             <label className="glass mt-7 flex cursor-pointer gap-4 rounded-[var(--radius-panel)] p-5">
-                <input type="checkbox" checked={aceptaIA} onChange={(e) => setAceptaIA(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#9bcbd4]" />
+                <input type="checkbox" checked={aceptaIA} onChange={(e) => setAceptaIA(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-sky)]" />
                 <span>
                   <span className="block text-[15.5px] font-semibold">Usar IA para analizar mis respuestas</span>
                   <span className="mt-1 block text-[14px] leading-relaxed text-[var(--text-muted)]">
@@ -126,8 +147,23 @@ export function Onboarding() {
               </label>
             )}
 
+            {inPilot && (
+              <div className="mt-3 rounded-[var(--radius-panel)] border border-sky/30 bg-sky/[0.06] p-5">
+                <p className="text-[15.5px] font-semibold">{PILOT_CONSENT.title}</p>
+                <ul className="mt-2 grid gap-1.5 text-[14px] leading-relaxed text-[var(--text-muted)]">
+                  {PILOT_CONSENT.points.map((p) => <li key={p}>{p}</li>)}
+                </ul>
+                {needsGuardian && (
+                  <label className="mt-4 flex cursor-pointer gap-4">
+                    <input type="checkbox" checked={adultoSabe} onChange={(e) => setAdultoSabe(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-sky)]" />
+                    <span className="text-[15px] leading-relaxed">{PILOT_CONSENT.guardian}</span>
+                  </label>
+                )}
+              </div>
+            )}
+
             <label className="mt-3 flex cursor-pointer gap-4 rounded-[var(--radius-panel)] border border-white/12 p-5">
-              <input type="checkbox" checked={entiende} onChange={(e) => setEntiende(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#9bcbd4]" />
+              <input type="checkbox" checked={entiende} onChange={(e) => setEntiende(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-sky)]" />
               <span className="text-[15px] leading-relaxed">
                 Entiendo que es una herramienta para explorar, no un diagnóstico psicológico ni una decisión.{" "}
                 <Link href="/privacidad" target="_blank" className="underline decoration-white/30 underline-offset-4">

@@ -28,5 +28,13 @@
     { "name": "Departamento de Ingeniería Química", "kind": "departamento", "source": "https://frba.utn.edu.ar/carreras-de-grado/", "programs": ["Ingeniería Química"] },
     { "name": "Departamento de Ingeniería en Sistemas de Información", "kind": "departamento", "source": "https://frba.utn.edu.ar/carreras-de-grado/", "programs": ["Ingeniería en Sistemas de Información"] },
     { "name": "Departamento de Ingeniería Textil", "kind": "departamento", "source": "https://frba.utn.edu.ar/carreras-de-grado/", "programs": ["Ingeniería Textil"] }
-  ]
+  ],
+  "programDetails": {
+    "Ingeniería Textil": {"durationText":"5 años","degreeTitle":"Ingeniero Textil \"Orientación Diseño\"","detailSource":"https://www.frba.utn.edu.ar/wp-content/uploads/2020/08/textifolletol.pdf","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Folleto oficial UTN.BA (2020); puede diferir del plan vigente. Plan con orientación Diseño."},
+    "Ingeniería Química": {"durationText":"5 años","degreeTitle":"Ingeniero Químico","detailSource":"https://www.frba.utn.edu.ar/wp-content/uploads/2020/08/quimicafolleto.pdf","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Folleto oficial UTN.BA (2020); puede diferir del plan vigente. Título intermedio: Técnico Universitario en Química (3 años)."},
+    "Ingeniería Civil": {"durationText":"6 años","degreeTitle":"Ingeniero Civil","detailSource":"https://www.frba.utn.edu.ar/wp-content/uploads/2020/08/civifolleto.pdf","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Folleto oficial UTN.BA (2020); puede diferir del plan vigente. Ordenanza 1853 Plan 2023 (frba.utn.edu.ar/wp-content/uploads/2023/10/Ord-1853-Plan-2023.pdf) según buscador indicaría 5 ½ años; no verificado en el documento."},
+    "Ingeniería Electrónica": {"durationText":"6 años","degreeTitle":"Ingeniero Electrónico","detailSource":"https://www.frba.utn.edu.ar/wp-content/uploads/2020/08/electronicafolleto.pdf","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Folleto oficial UTN.BA (2020); puede diferir del plan vigente. Título intermedio: Técnico Universitario en Electrónica (4 años)."},
+    "Ingeniería Mecánica": {"durationText":"5 años","degreeTitle":"Ingeniero Mecánico","detailSource":"https://www.frba.utn.edu.ar/wp-content/uploads/2020/08/mecanicafolleto.pdf","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Folleto oficial UTN.BA (2020); puede diferir del plan vigente. "},
+    "Ingeniería en Sistemas de Información": {"durationText":"5 años","degreeTitle":"Ingeniero en Sistemas de Información","detailSource":"https://www.frba.utn.edu.ar/wp-content/uploads/2020/08/sistemasfolleto.pdf","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Folleto oficial UTN.BA (2020); puede diferir del plan vigente. Título intermedio: Analista Universitario de Sistemas (3 años)."}
+  }
 }

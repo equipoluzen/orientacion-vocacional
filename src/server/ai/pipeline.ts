@@ -56,6 +56,7 @@ export async function buildAIReport(
     principal,
     discovery,
     narrative: d.data?.narrative,
+    questions: d.data?.questions.length ? d.data.questions : base.questions,
     closing: d.data?.closing,
     engine: {
       mode: c.data ? "ia" : "reglas",

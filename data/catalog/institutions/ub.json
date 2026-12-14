@@ -42,5 +42,23 @@
       "TRADUCTORADO PÚBLICO, LITERARIO Y CIENTÍFICO-TÉCNICO DE INGLÉS", "LICENCIATURA EN LENGUA INGLESA",
       "CICLO DE TRADUCTORADO PÚBLICO DE INGLÉS"
     ] }
-  ]
+  ],
+  "programDetails": {
+    "DISEÑO GRÁFICO: DISEÑO EN COMUNICACIÓN VISUAL, GRÁFICA Y DIGITAL": {"durationText":"4 años","degreeTitle":"Licenciado en Diseño en Comunicación Visual, Gráfica y Digital","detailSource":"https://ub.edu.ar/facultad-de-arquitectura-y-urbanismo/diseno-en-comunicacion-visual-grafica-y-digital","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Técnico/a Universitario/a en Diseño en Comunicación Visual, Gráfica y Digital."},
+    "DISEÑO DE INTERIORES": {"durationText":"4 años","degreeTitle":"Licenciado en Diseño de Interiores","detailSource":"https://ub.edu.ar/facultad-de-arquitectura-y-urbanismo/diseno-de-interiores","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Asistente en Diseño de Interiores."},
+    "LICENCIATURA EN GASTRONOMÍA": {"durationText":"4 años","degreeTitle":"Licenciado en Gastronomía","detailSource":"https://ub.edu.ar/facultad-de-ciencias-economicas/licenciatura-en-gastronomia-carrera-de-grado","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Técnico Universitario en Gastronomía."},
+    "CONTADOR PÚBLICO": {"durationText":"4 años","degreeTitle":"Contador Público","detailSource":"https://ub.edu.ar/facultad-de-ciencias-economicas/contador-publico","detailRetrievedAt":"2026-12-14"},
+    "ARQUITECTURA": {"durationText":"5 y 1/2 años","degreeTitle":"Arquitecto","detailSource":"https://ub.edu.ar/facultad-de-arquitectura-y-urbanismo/arquitectura","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Asistente en Diseño Arquitectónico."},
+    "LICENCIATURA EN ADMINISTRACIÓN": {"durationText":"4 años","degreeTitle":"Licenciado en Administración","detailSource":"https://ub.edu.ar/facultad-de-ciencias-economicas/administracion","detailRetrievedAt":"2026-12-14"},
+    "LICENCIATURA EN ECONOMÍA": {"durationText":"4 años","degreeTitle":"Licenciado en Economía","detailSource":"https://ub.edu.ar/facultad-de-ciencias-economicas/economia","detailRetrievedAt":"2026-12-14"},
+    "CIENCIAS DE LA COMUNICACIÓN": {"durationText":"4 años","degreeTitle":"Licenciado en Ciencias de la Comunicación","detailSource":"https://ub.edu.ar/facultad-de-derecho-y-ciencias-sociales/ciencias-de-la-comunicacion","detailRetrievedAt":"2026-12-14"},
+    "ABOGACÍA": {"durationText":"4 años","degreeTitle":"Abogado","detailSource":"https://ub.edu.ar/facultad-de-derecho-y-ciencias-sociales/abogacia","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Procurador."},
+    "INGENIERÍA EN INFORMÁTICA": {"durationText":"5 años","degreeTitle":"Ingeniero Informático","detailSource":"https://ub.edu.ar/facultad-de-ingenieria-y-tecnologia-informatica/ingenieria-en-informatica","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Analista en Informática."},
+    "NUTRICIÓN": {"durationText":"4 años y medio","degreeTitle":"Licenciado en Nutrición","detailSource":"https://ub.edu.ar/facultad-de-ciencias-de-la-salud/nutricion","detailRetrievedAt":"2026-12-14"},
+    "PSICOLOGÍA": {"durationText":"4 años","degreeTitle":"Licenciado en Psicología","detailSource":"https://ub.edu.ar/facultad-de-humanidades/psicologia","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Asistente Comunitario en Salud Mental."},
+    "RELACIONES INTERNACIONALES": {"durationText":"4 años","degreeTitle":"Licenciado en Relaciones Internacionales","detailSource":"https://ub.edu.ar/facultad-de-derecho-y-ciencias-sociales/relaciones-internacionales","detailRetrievedAt":"2026-12-14","reviewNote":"Doble grado con Ciencia Política agrega un año."},
+    "LICENCIATURA EN ADMINISTRACIÓN Y GESTIÓN DE AGRONEGOCIOS": {"durationText":"4 años","degreeTitle":"Licenciado en Administración y Gestión de Agronegocios","detailSource":"https://ub.edu.ar/facultad-de-ciencias-economicas/administracion-y-gestion-de-agronegocios","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Técnico Agrónomo Universitario."},
+    "PUBLICIDAD": {"durationText":"4 años","degreeTitle":"Licenciado en Publicidad","detailSource":"https://ub.edu.ar/facultad-de-arquitectura-y-urbanismo/publicidad","detailRetrievedAt":"2026-12-14","reviewNote":"Título intermedio: Asistente en Publicidad."},
+    "CIENCIA POLÍTICA, GOBIERNO Y ADMINISTRACIÓN": {"durationText":"4 años","degreeTitle":"Licenciado en Ciencia Política, Gobierno y Administración","detailSource":"https://ub.edu.ar/facultad-de-derecho-y-ciencias-sociales/ciencia-politica-gobierno-y-administracion","detailRetrievedAt":"2026-12-14"}
+  }
 }

@@ -11,6 +11,9 @@ export async function getSupabase() {
   if (!persistenceEnabled) return null;
   const store = await cookies();
   return createServerClient(env.SUPABASE_URL!, env.SUPABASE_ANON_KEY!, {
+    // La app no usa un cliente de Supabase en el navegador: los tokens no tienen por qué
+    // ser legibles desde JavaScript.
+    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/" },
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

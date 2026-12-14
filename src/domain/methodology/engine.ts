@@ -17,7 +17,8 @@ import { buildProfile, topFacets, type Profile } from "./profile";
 import { OPENING_SEQUENCE, QUESTION_BANK } from "./question-bank";
 import type { Item, Onboarding, Requirement, ResponseRecord } from "./types";
 
-export const LIMITS = { min: 18, max: 40, maxGenerated: 6, requiredOpen: 2, hobbyProbes: 2 };
+// requiredOpen 3 (v0.3): con IA, al menos tres momentos para decir las cosas con palabras propias.
+export const LIMITS = { min: 18, max: 40, maxGenerated: 6, requiredOpen: 3, hobbyProbes: 2 };
 
 export type EngineOptions = { allowOpen: boolean; canGenerate: boolean };
 
@@ -47,10 +48,10 @@ export function nextStep(
   const asked = new Set(responses.map((r) => r.itemId));
   const n = responses.length;
 
-  // 1 · Apertura fija y amplia.
+  // 1 · Apertura fija y amplia (con IA, arranca con un relato libre).
   for (const id of OPENING_SEQUENCE) {
-    if (!asked.has(id)) {
-      const item = QUESTION_BANK.find((i) => i.id === id)!;
+    const item = QUESTION_BANK.find((i) => i.id === id)!;
+    if (!asked.has(id) && (opts.allowOpen || item.format !== "open")) {
       return { step: { type: "item", item, reason: "apertura" }, profile };
     }
   }
@@ -123,7 +124,7 @@ export function nextStep(
       reason = "aclarar respuestas que apuntan en direcciones distintas";
     }
     if (item.format === "open") {
-      score += openAnswered < LIMITS.requiredOpen && n >= 8 ? 1.2 : -1;
+      score += openAnswered < LIMITS.requiredOpen && n >= 6 ? 1.4 : -1;
       if (lastWasText) score -= 3; // no encadenar abiertas
     }
     if (item.dimension === "contexto") score -= n < 12 ? 2 : 0;

@@ -4,7 +4,7 @@
  * y nunca se guarda en nuestros servidores sin una cuenta y consentimiento.
  */
 import type { Onboarding, ResponseRecord } from "@/domain/methodology/types";
-import type { AITrace } from "@/domain/report/types";
+import type { AITrace, Report } from "@/domain/report/types";
 
 const KEY = "project.assessment.v1";
 
@@ -13,6 +13,17 @@ export type SessionState = {
   responses: ResponseRecord[];
   aiTrace?: AITrace[]; // modelos y versiones de prompt usados (se adjuntan al informe)
   finished?: boolean;
+  /** Informe ya generado: recargar la página no vuelve a llamar a la IA. */
+  report?: Report;
+  /** Id aleatorio del recorrido (métricas anónimas del piloto) y momento de inicio. */
+  runId?: string;
+  startedAt?: number;
+  /** Participa del piloto (entró con clave de grupo y vio el aviso de métricas). */
+  pilot?: boolean;
+  /** Carreras marcadas mientras no tiene cuenta; se guardan al crearla. */
+  favorites?: string[];
+  /** Id de la evaluación guardada en la cuenta, si ya se guardó. */
+  savedId?: string;
 };
 
 export function loadSession(): SessionState | null {
@@ -30,6 +41,12 @@ export function saveSession(s: SessionState) {
   } catch {
     /* modo privado / almacenamiento lleno: el test sigue en memoria */
   }
+}
+
+/** Actualiza campos sueltos sin pisar el resto. */
+export function patchSession(patch: Partial<SessionState>) {
+  const s = loadSession();
+  if (s) saveSession({ ...s, ...patch });
 }
 
 export function clearSession() {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limited } from "@/server/rate-limit";
 import { AssessmentStateSchema } from "@/domain/methodology/schemas";
 import { buildReport } from "@/domain/report/build-report";
 import type { ResponseRecord } from "@/domain/methodology/types";
@@ -9,6 +10,8 @@ import { buildAIReport } from "@/server/ai/pipeline";
 export const maxDuration = 150;
 
 export async function POST(req: Request) {
+  const block = limited("report", req);
+  if (block) return block;
   const parsed = AssessmentStateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_state" }, { status: 400 });
 

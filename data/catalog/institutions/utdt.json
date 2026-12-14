@@ -24,7 +24,14 @@
     ] }
   ],
   "programDetails": {
-    "Ingeniería Industrial": { "startNote": "Inicio anunciado: marzo de 2027", "orientations": ["Business Intelligence & AI", "Mecatrónica y Sistemas Inteligentes", "Producción y Sustentabilidad", "Gestión de Negocios"] },
-    "Ciencias Sociales": { "orientations": ["Comunicación y Periodismo", "Desarrollo Social y Económico", "Sociedad y Mercado", "Historia y Cultura", "Arte"] }
+    "Ingeniería Industrial": {"startNote":"Inicio anunciado: marzo de 2027","orientations":["Business Intelligence & AI","Mecatrónica y Sistemas Inteligentes","Producción y Sustentabilidad","Gestión de Negocios"],"durationText":"5 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=26059&id_item_menu=41405","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa). Carrera nueva, inicia marzo 2027."},
+    "Ciencias Sociales": {"orientations":["Comunicación y Periodismo","Desarrollo Social y Económico","Sociedad y Mercado","Historia y Cultura","Arte"]},
+    "Ciencias del Comportamiento": {"durationText":"4 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=24484&id_item_menu=40415","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."},
+    "Arquitectura": {"durationText":"5 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=23863&id_item_menu=39620","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."},
+    "Economía": {"durationText":"4 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=123&id_item_menu=643","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."},
+    "Abogacía": {"durationText":"5 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=9447&id_item_menu=18407","detailRetrievedAt":"2026-12-14","toConfirm":true,"reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."},
+    "Historia": {"durationText":"4 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=465&id_item_menu=112","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."},
+    "Administración de Empresas": {"durationText":"4 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=7907&id_item_menu=15483","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."},
+    "Ciencia Política y Gobierno": {"durationText":"4 años","detailSource":"https://www.utdt.edu/ver_contenido.php?id_contenido=119&id_item_menu=727","detailRetrievedAt":"2026-12-14","reviewNote":"Duración leída en la página; título no declarado explícitamente (solo nombre del programa)."}
   }
 }

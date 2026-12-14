@@ -119,3 +119,40 @@ describe("validación del estado", () => {
     expect(ok.success).toBe(true);
   });
 });
+
+describe("conversación en vez de cuestionario (v0.3)", () => {
+  const ob: Onboarding = { edad: "16", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
+
+  it("con IA arranca escuchando un relato libre; sin IA, con la apertura de opciones", () => {
+    const withAI = nextStep([], ob, { allowOpen: true, canGenerate: true }).step;
+    const withoutAI = nextStep([], { ...ob, aceptaIA: false }, { allowOpen: false, canGenerate: false }).step;
+    expect(withAI.type === "item" && withAI.item.id).toBe("op-relato");
+    expect(withoutAI.type === "item" && withoutAI.item.format).not.toBe("open");
+  });
+
+  it("una respuesta con palabras propias en una pregunta de opciones suma lo que extrajo la IA", async () => {
+    const { buildProfile, interpret, itemText } = await import("../methodology/profile");
+    const item = QUESTION_BANK.find((i) => i.id === "op-sabado")!;
+    const r: ResponseRecord = {
+      itemId: item.id,
+      itemVersion: item.version,
+      answer: { kind: "text", text: "Armaría una radio online con mis amigos" },
+      derived: { signals: { "int.comunicacion": 1.2 }, themes: ["radio"] },
+    };
+    expect(interpret(item, r)[0].signals).toEqual({ "int.comunicacion": 1.2 });
+    expect(buildProfile([r], ob).facets["int.comunicacion"].score).toBeGreaterThan(0);
+    const frase = QUESTION_BANK.find((i) => i.id === "frase-enoja")!;
+    expect(itemText(frase)).toContain("Me enoja mucho cuando");
+  });
+
+  it("el informe devuelve sus propias palabras y preguntas para llevarse", () => {
+    const responses: ResponseRecord[] = [
+      { itemId: "frase-enoja", itemVersion: 1, answer: { kind: "text", text: "cuando tratan mal a los animales en la calle" } },
+      { itemId: "op-relato", itemVersion: 1, answer: { kind: "text", text: "ok" } },
+    ];
+    const report = buildReport(responses, ob);
+    expect(report.echoes).toEqual([{ prompt: "Me enoja mucho cuando…", text: "cuando tratan mal a los animales en la calle" }]);
+    expect(report.questions!.length).toBeGreaterThan(0);
+    expect(report.questions!.every((q) => q.endsWith("?"))).toBe(true);
+  });
+});

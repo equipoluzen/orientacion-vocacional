@@ -11,7 +11,7 @@
  * nunca puede recomendar algo fuera del catálogo.
  */
 import { FACETS, type DimensionId, type FacetKey } from "../methodology/dimensions";
-import type { Profile } from "../methodology/profile";
+import { itemText, type Profile } from "../methodology/profile";
 import type { Context, Onboarding, ResponseRecord } from "../methodology/types";
 import { CATALOG, CAREER_BY_ID, INSTITUTION_BY_ID, programsOf, type Career } from "../catalog/catalog";
 import { STUDY_FIELDS, type StudyField } from "../catalog/study-fields";
@@ -134,6 +134,8 @@ export function institutionsFor(careerId: string, context: Partial<Context>): In
       startNote: prog.startNote,
       modality: prog.modality,
       durationText: prog.durationText,
+      degreeTitle: prog.degreeTitle,
+      toConfirm: prog.toConfirm,
       source: prog.source,
       verifiedAt: prog.verifiedAt,
     });
@@ -144,6 +146,16 @@ export function institutionsFor(careerId: string, context: Partial<Context>): In
 }
 
 export const PENDING_DATA = ["duración", "título", "sedes de dictado", "modalidad", "ingreso", "aranceles y becas", "plan de estudios"];
+
+/** Datos que siguen pendientes en la mayoría de las ofertas de una carrera. */
+export function pendingFor(careerId: string): string[] {
+  const progs = programsOf(careerId);
+  if (!progs.length) return PENDING_DATA;
+  const LABEL: Record<string, string> = { "requisitos de ingreso": "ingreso" };
+  const counts = new Map<string, number>();
+  for (const p of progs) for (const f of p.pending) counts.set(LABEL[f] ?? f, (counts.get(LABEL[f] ?? f) ?? 0) + 1);
+  return PENDING_DATA.filter((f) => (counts.get(f) ?? 0) * 2 > progs.length);
+}
 
 export function relatedCareers(careerId: string, pool: ScoredCareer[], n = 3) {
   const c = CAREER_BY_ID.get(careerId);
@@ -167,7 +179,7 @@ function evidenceFor(contribs: Contribution[], p: Profile, responses: ResponseRe
       const prompt =
         e.itemId === "onboarding"
           ? "Áreas que tenías en mente al empezar"
-          : resolveItemById(e.itemId, responses)?.prompt ?? "";
+          : (() => { const it = resolveItemById(e.itemId, responses); return it ? itemText(it) : ""; })();
       out.push({ itemId: e.itemId, prompt, answer: e.answerLabel, note: `Se relaciona con ${r.label}.` });
       break;
     }
@@ -235,7 +247,7 @@ export function deterministicRecommendations(
       unknowns: unexplored.map((u) => `Cómo te llevás con ${u}.`),
       related: relatedCareers(s.career.id, ranked),
       institutions: institutionsFor(s.career.id, p.context),
-      pendingData: PENDING_DATA,
+      pendingData: pendingFor(s.career.id),
     };
   };
 

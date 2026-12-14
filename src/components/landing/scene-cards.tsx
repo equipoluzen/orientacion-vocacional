@@ -50,7 +50,7 @@ export function SceneCards() {
         title={["No es un cuestionario,", "es una charla"]}
         caption="Preguntas que cambian con vos"
         body="Lo que respondés define qué te preguntamos después. Dos personas nunca hacen el mismo recorrido."
-        background="radial-gradient(70% 55% at 70% 30%, rgb(155 203 212 / .55), transparent 70%), radial-gradient(60% 40% at 20% 80%, rgb(201 184 232 / .25), transparent 70%), linear-gradient(170deg, #526e78, #344650 55%, #263740)"
+        background="radial-gradient(70% 55% at 70% 30%, color-mix(in srgb, var(--color-sky) 55%, transparent), transparent 70%), radial-gradient(60% 40% at 20% 80%, color-mix(in srgb, var(--color-lilac) 25%, transparent), transparent 70%), linear-gradient(170deg, var(--color-bluegrey), var(--color-petrol) 55%, var(--color-graphite))"
       >
         <div
           aria-hidden
@@ -69,11 +69,11 @@ export function SceneCards() {
         title={["Las contradicciones", "también dicen algo"]}
         caption="Detectamos patrones"
         body="Si a veces elegís crear y otras ordenar, no es un error: es una pista para seguir explorando."
-        background="radial-gradient(55% 45% at 50% 55%, rgb(184 220 212 / .35), transparent 70%), linear-gradient(180deg, #2b3d47, #22313a)"
+        background="radial-gradient(55% 45% at 50% 55%, color-mix(in srgb, var(--color-mint) 35%, transparent), transparent 70%), linear-gradient(180deg, var(--color-petrol), var(--color-graphite))"
       >
         <svg aria-hidden viewBox="0 0 300 300" className="absolute inset-0 m-auto h-[80%] w-[80%] opacity-35">
           {[40, 70, 100, 130].map((r) => (
-            <ellipse key={r} cx="150" cy="160" rx={r * 1.1} ry={r * 0.7} fill="none" stroke="#b8dcd4" strokeWidth="0.8" />
+            <ellipse key={r} cx="150" cy="160" rx={r * 1.1} ry={r * 0.7} fill="none" style={{ stroke: "var(--color-mint)" }} strokeWidth="0.8" />
           ))}
         </svg>
         <div className="relative w-[80%]"><Chip>Elegís crear en casi todo</Chip></div>
@@ -85,7 +85,7 @@ export function SceneCards() {
         title={["Resultados", "que se explican"]}
         caption="Siempre te decimos por qué"
         body="Cada área viene con las respuestas que la respaldan, lo que podría no encajar y lo que falta explorar."
-        background="radial-gradient(80% 50% at 50% 0%, rgb(232 238 240 / .45), transparent 70%), linear-gradient(180deg, #7e9ca5, #526e78 45%, #344650)"
+        background="radial-gradient(80% 50% at 50% 0%, rgb(232 238 240 / .45), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--color-bluegrey) 75%, white), var(--color-bluegrey) 45%, var(--color-petrol))"
       >
         <div className="glass rounded-[18px] p-4">
           <p className="text-[13px] text-[var(--text-muted)]">Afinidad clara</p>

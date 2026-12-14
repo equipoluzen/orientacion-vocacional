@@ -10,6 +10,7 @@ import { digest } from "@/domain/report/digest";
 import type { LLM, LLMResult } from "../llm";
 import type { Prompt } from "../prompts";
 import { buildAIReport } from "../pipeline";
+import { ReportSchema } from "@/domain/report/schema";
 import { matcherSchema, toRecommendations } from "../career-matcher";
 import { plannerSchema, toItem } from "../question-planner";
 
@@ -140,13 +141,16 @@ describe("pipeline del informe", () => {
       career_matching: () => ({
         recommendations: [pick(ids[3], "principal"), pick(ids[1], "principal"), pick(ids[2], "principal"), pick(ids[20], "descubrimiento")],
       }),
-      report_writer: () => ({ narrative: "Texto.", closing: "Seguí explorando." }),
+      report_writer: () => ({ narrative: "Texto.", questions: ["¿Qué te atrae de armar cosas?"], closing: "Seguí explorando." }),
     });
     const report = await buildAIReport(llm, responses, base);
     expect(report.engine.mode).toBe("ia");
     expect(report.principal[0].careerId).toBe(ids[3]);
     expect(report.discovery[0].careerId).toBe(ids[20]);
     expect(report.profile.summary).toBe("Te atrae crear.");
+    expect(report.questions).toEqual(["¿Qué te atrae de armar cosas?"]);
     expect(report.engine.trace.every((t) => t.ok && t.model === "fake" && t.promptVersion)).toBe(true);
+    // El informe con IA también tiene que poder guardarse en la cuenta.
+    expect(ReportSchema.safeParse(report).success).toBe(true);
   });
 });

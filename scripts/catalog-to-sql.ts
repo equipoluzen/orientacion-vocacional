@@ -42,8 +42,8 @@ for (const c of CATALOG.careers) {
 const LEVEL: Record<string, string> = { grado: "grado", profesorado: "profesorado", tecnicatura: "tecnicatura", pregrado: "pregrado", ciclo: "ciclo", programa_conjunto: "programa_conjunto" };
 for (const p of CATALOG.programs) {
   lines.push(
-    `insert into public.programs (career_id, institution_id, institution_slug, official_name, level, level_inferred, field_ids, pending_fields, orientations, start_note, source_id, status, verified_at) select ` +
-      `(select id from public.careers where career_key = ${q(p.careerId)}), i.id, ${q(p.institutionId)}, ${q(p.officialName)}, ${q(LEVEL[p.level])}, ${q(p.level)}, ${arr(p.fields)}, ${arr(p.pending)}, ${arr(p.orientations)}, ${q(p.startNote)}, ` +
+    `insert into public.programs (career_id, institution_id, institution_slug, official_name, level, level_inferred, field_ids, pending_fields, orientations, start_note, duration_text, degree_title, source_id, status, verified_at) select ` +
+      `(select id from public.careers where career_key = ${q(p.careerId)}), i.id, ${q(p.institutionId)}, ${q(p.officialName)}, ${q(LEVEL[p.level])}, ${q(p.level)}, ${arr(p.fields)}, ${arr(p.pending)}, ${arr(p.orientations)}, ${q(p.startNote)}, ${q(p.durationText)}, ${q(p.degreeTitle)}, ` +
       `(select id from public.sources where url = ${q(p.source)} limit 1), 'verificado', ${q(p.verifiedAt)} from public.institutions i where i.slug = ${q(p.institutionId)};`,
   );
   for (const u of p.units) {

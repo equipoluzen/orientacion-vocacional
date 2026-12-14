@@ -21,19 +21,82 @@
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ════════════ Temas de color ════════════
+   Cada persona elige su paleta (selector en el encabezado; se guarda en el navegador).
+   Atardecer es la de por defecto. Los valores de @theme de arriba quedan como respaldo.
+   Todos los textos superan contraste 4.5:1 sobre su fondo. */
+:root,
+:root[data-theme="atardecer"] {
+  --color-graphite: #1c1733;
+  --color-graphite-deep: #15112a;
+  --color-petrol: #3a2a5c;
+  --color-bluegrey: #8a5a8f;
+  --color-sky: #ff9a6b;
+  --color-mint: #ffc98a;
+  --color-frost: #fff4ec;
+  --color-lilac: #ff7aa8;
+  --hz-sky: #1d1838 0%, #3b2660 32%, #c4587a 60%, #3a2450 76%, #15112a 100%;
+  --hz-glow: rgb(255 244 228 / 0.95), rgb(255 201 138 / 0.8) 22%, rgb(255 122 107 / 0.45) 48%, transparent 78%;
+  --hz-ground: #2a1d45;
+  --liquid-bg: linear-gradient(180deg, #fff7ef, #ffd2a8);
+}
+:root[data-theme="aurora"] {
+  --color-graphite: #0e2230;
+  --color-graphite-deep: #0a1a25;
+  --color-petrol: #12384a;
+  --color-bluegrey: #2a7f95;
+  --color-sky: #4dd8ee;
+  --color-mint: #5ef0c8;
+  --color-frost: #eef9fb;
+  --color-lilac: #8fa8ff;
+  --hz-sky: #0c2131 0%, #0f3a50 34%, #1b8aa0 62%, #0f2d3d 76%, #0a1a25 100%;
+  --hz-glow: rgb(230 255 250 / 0.95), rgb(94 240 200 / 0.8) 22%, rgb(77 216 238 / 0.45) 48%, transparent 78%;
+  --hz-ground: #0f2d3d;
+  --liquid-bg: linear-gradient(180deg, #ffffff, #c9fbef);
+}
+:root[data-theme="electrica"] {
+  --color-graphite: #140f2b;
+  --color-graphite-deep: #0d0a1f;
+  --color-petrol: #2a1f5c;
+  --color-bluegrey: #6a4bd1;
+  --color-sky: #ff5fb0;
+  --color-mint: #c8f542;
+  --color-frost: #f6f3ff;
+  --color-lilac: #5fd4ff;
+  --hz-sky: #140f2b 0%, #2b1a66 34%, #7b3fe0 60%, #24165a 76%, #0d0a1f 100%;
+  --hz-glow: rgb(250 255 230 / 0.95), rgb(200 245 66 / 0.75) 22%, rgb(255 95 176 / 0.45) 48%, transparent 78%;
+  --hz-ground: #24165a;
+  --liquid-bg: linear-gradient(180deg, #fbffe9, #d8fa6e);
+}
+
 :root {
   color-scheme: dark;
-  --glass-bg: rgb(232 238 240 / 0.07);
-  --glass-bg-strong: rgb(232 238 240 / 0.12);
-  --glass-border: rgb(232 238 240 / 0.16);
+  /* Derivados: se recalculan solos con cada tema. */
+  --glass-bg: color-mix(in srgb, var(--color-frost) 7%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--color-frost) 13%, transparent);
+  --glass-border: color-mix(in srgb, var(--color-frost) 16%, transparent);
   --glass-highlight: rgb(255 255 255 / 0.22);
-  --text-muted: rgb(232 238 240 / 0.66);
-  --text-faint: rgb(232 238 240 / 0.44);
+  --text-muted: color-mix(in srgb, var(--color-frost) 70%, transparent);
+  --text-faint: color-mix(in srgb, var(--color-frost) 48%, transparent);
+  --glow-mint: color-mix(in srgb, var(--color-mint) 70%, transparent);
+  --glow-sky: color-mix(in srgb, var(--color-sky) 55%, transparent);
 }
 
 html {
   background: var(--color-graphite);
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Todo lo que se toca cambia con suavidad. En @layer base para que las utilidades lo pisen. */
+@layer base {
+  a, button, [role="radio"], input, textarea, select, summary {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform, translate, scale, filter;
+    transition-duration: 260ms;
+    transition-timing-function: var(--ease-soft);
+    touch-action: manipulation;
+  }
 }
 
 body {
@@ -46,7 +109,7 @@ body {
 }
 
 ::selection {
-  background: rgb(155 203 212 / 0.35);
+  background: color-mix(in srgb, var(--color-sky) 35%, transparent);
 }
 
 :focus-visible {
@@ -84,20 +147,20 @@ body {
 /* Pastilla "liquid glass" clara, como el CTA de la referencia */
 .liquid {
   position: relative;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(232 238 240 / 0.78));
+  background: var(--liquid-bg);
   color: var(--color-ink);
   box-shadow:
     inset 0 1px 0 #fff,
-    inset 0 -6px 14px -6px rgb(155 203 212 / 0.55),
-    0 10px 30px -10px rgb(155 203 212 / 0.55);
+    inset 0 -6px 14px -6px var(--glow-sky),
+    0 10px 30px -10px var(--glow-mint);
 }
 .liquid::after {
   content: "";
   position: absolute;
-  inset: -1px;
+  inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(110deg, #9bcbd4, #fff 35%, #b8dcd4 60%, #c9b8e8 85%);
+  background: linear-gradient(110deg, var(--color-sky), #fff 35%, var(--color-mint) 60%, var(--color-lilac) 85%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -117,10 +180,67 @@ body {
 
 /* ════════════ Motion ════════════ */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
-.rise { animation: rise 0.9s var(--ease-soft) both; }
+/* Corta y sin desenfoque: el blur animado es caro en celulares y hacía sentir lenta cada pregunta. */
+.rise { animation: rise 0.45s var(--ease-soft) both; }
+
+/* Entrada de cada página: solo opacidad (un transform rompería los fondos position:fixed). */
+@keyframes page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.page-in { animation: page-in 0.25s var(--ease-soft) both; }
+
+/* Hijos que entran de a uno (opciones de una pregunta, tarjetas). */
+@keyframes rise-soft {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.stagger > * { animation: rise-soft 0.4s var(--ease-soft) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.03s; }
+.stagger > *:nth-child(2) { animation-delay: 0.065s; }
+.stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.stagger > *:nth-child(4) { animation-delay: 0.135s; }
+.stagger > *:nth-child(5) { animation-delay: 0.17s; }
+.stagger > *:nth-child(6) { animation-delay: 0.2s; }
+.stagger > *:nth-child(7) { animation-delay: 0.23s; }
+.stagger > *:nth-child(n + 8) { animation-delay: 0.26s; }
+
+/* Pulso corto al elegir una opción. */
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 0.38s var(--ease-soft); }
+
+/* Mientras llega la próxima pregunta, la actual se aquieta. */
+[aria-busy="true"] .stagger { opacity: 0.55; transition: opacity 0.3s var(--ease-soft); }
+
+/* Brillo que cruza la pastilla clara al pasar el mouse. */
+.liquid { overflow: hidden; isolation: isolate; }
+.liquid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.85) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s var(--ease-soft);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .liquid:hover::before { transform: translateX(120%); }
+  .liquid:hover {
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -6px 14px -6px var(--glow-sky),
+      0 16px 40px -12px var(--glow-mint);
+  }
+}
 
 @keyframes breathe {
   0%, 100% { opacity: 0.85; }
@@ -133,6 +253,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

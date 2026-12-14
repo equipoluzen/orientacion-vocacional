@@ -26,7 +26,11 @@ UNSAM, UNLaM y UTN.BA bloquean o no responden a las consultas automáticas: se r
 
 ### Qué falta en todas
 
-Duración, título otorgado, sedes de dictado por carrera, modalidad, requisitos de ingreso, aranceles y becas, y plan de estudios. Solo UNLaM publica duración y modalidad en su listado (cargadas); las demás páginas de listado no los publican: hay que relevar la página de cada carrera. El informe lo dice en cada recomendación ("Pendiente de verificar…").
+Sedes de dictado por carrera, modalidad, requisitos de ingreso, aranceles y becas, y plan de estudios. El informe lo dice en cada recomendación ("Pendiente de verificar…").
+
+**Título y duración (14/12/2026).** Cargados en 162 ofertas de las carreras que más aparecen en recorridos simulados (`scripts/top-careers.ts`), relevados en la página oficial de cada carrera. Cobertura: UBA 39, UP 26, UADE ~27, UNSAM ~23, UB 16, UNTREF 8, UTDT 8 (sin título), ITBA 7, UTN.BA 6; UdeSA casi sin datos publicados. UNLaM ya traía duración y modalidad desde su listado.
+Cada dato tiene su propia fuente y fecha (`detailSource`, `detailRetrievedAt`). Se marcan **a confirmar** (`toConfirm`) los que vienen de fuentes indirectas o viejas: UNSAM (el sitio bloqueó la consulta automática), los folletos 2020 de UTN.BA, y tres nombres por revisar (Abogacía, Comunicación de Moda, Lic. en Ciencias de la Educación). La ficha y el informe muestran la marca.
+Para sumar más: generar un JSON de detalles y correr `npx tsx scripts/merge-program-details.ts <archivo>`. El script verifica que la fuente sea del dominio de la institución y nunca pisa un dato existente. Después, `npm run catalog:sql`.
 
 ### Observaciones por institución
 
@@ -78,7 +82,7 @@ Si una fuente no responde o no publica un dato, se marca pendiente. No se usan a
 
 1. Confirmar los nombres completos de UNSAM en la página de cada carrera.
 2. Carreras cortas de UTN.BA y tecnicaturas de UB.
-3. Relevar la página de cada carrera para título, duración, modalidad e ingreso, empezando por las más recomendadas en las primeras pruebas.
+3. Revisar las ofertas *a confirmar* (UNSAM, UTN.BA) y completar título y duración del resto; después modalidad e ingreso, empezando por las más recomendadas en el piloto.
 4. Sedes por carrera.
 5. Segunda tanda: UCA, Austral, UNQ, UNGS, UNDAV, UNLa, UNAHUR, UNLZ, UNPAZ, UNaB.
 6. Revisión periódica: datos con más de 12 meses pasan a "desactualizado".

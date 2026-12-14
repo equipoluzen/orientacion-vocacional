@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { CAREER_BY_ID, INSTITUTION_BY_ID } from "@/domain/catalog/catalog";
 import { STUDY_FIELDS } from "@/domain/catalog/study-fields";
-import { institutionsFor, PENDING_DATA, type ScoredCareer } from "@/domain/matching/match";
+import { institutionsFor, pendingFor, type ScoredCareer } from "@/domain/matching/match";
 import type { Context } from "@/domain/methodology/types";
 import type { DigestLine } from "@/domain/report/digest";
 import type { ExploratoryProfile, Recommendation } from "@/domain/report/types";
@@ -118,7 +118,7 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
         .slice(0, 3)
         .map((id) => ({ careerId: id, name: CAREER_BY_ID.get(id)!.name })),
       institutions: institutionsFor(career.id, input.context),
-      pendingData: PENDING_DATA,
+      pendingData: pendingFor(career.id),
     });
   }
   return recs;

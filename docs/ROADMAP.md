@@ -1,6 +1,6 @@
 # Roadmap, hitos y riesgos
 
-Actualizado el 10/11/2026 con las decisiones del equipo (ver `DECISIONS.md`, D10–D16).
+Actualizado el 14/12/2026: hito 8 y preparación del piloto implementados (ver `DECISIONS.md`, D21–D27).
 
 **Ya no son bloqueos del MVP:** la contratación de psicólogos para la metodología y la de abogados para seguir desarrollando. La revisión profesional queda como posibilidad futura. La revisión legal es **obligatoria antes del lanzamiento público**.
 
@@ -10,23 +10,25 @@ Actualizado el 10/11/2026 con las decisiones del equipo (ver `DECISIONS.md`, D10
 |---|---|---|
 | 1 | Arquitectura y estructura técnica | ✅ Hecho. Next.js 16 + TS, dominio puro testeado, Supabase con RLS (migraciones 0001–0002 probadas contra Postgres). |
 | 2 | Sistema de diseño y experiencia visual | ✅ Base hecha (tokens, horizonte, vidrio, tipografía). Pendiente: fotografía cinematográfica propia. |
-| 3 | Metodología exploratoria del test | ✅ v0.2.0 asistida por IA. **Siguiente:** correr 10–15 evaluaciones internas con clave real y ajustar prompts. |
+| 3 | Metodología exploratoria del test | ✅ v0.3.0: conversación en vez de cuestionario (devolución del psicólogo, D28). **Siguiente:** correr 10–15 evaluaciones internas con clave real y ajustar prompts. |
 | 4 | Motor de preguntas adaptativas | ✅ Reglas + planificador con IA (elige del banco o genera), pasatiempo vs. vocación, tensiones. |
-| 5 | Catálogo académico verificado | ✅ Primera tanda completa: las 11 instituciones (498 ofertas, 311 carreras). **Siguiente:** datos por carrera (título, duración, modalidad, ingreso; UNLaM ya trae duración y modalidad) y segunda tanda de instituciones. |
+| 5 | Catálogo académico verificado | ✅ Primera tanda completa: las 11 instituciones (498 ofertas, 311 carreras). Título y duración cargados en 162 ofertas de las carreras más frecuentes (algunas marcadas *a confirmar*). **Siguiente:** revisar las *a confirmar*, ingreso y sedes; segunda tanda de instituciones. |
 | 6 | Motor de recomendaciones | ✅ IA sobre catálogo verificado, con respaldo por reglas. **Siguiente:** compatibilidad práctica completa cuando haya sedes y modalidad por carrera. |
-| 7 | Informe personalizado | ✅ Web + PDF por impresión. **Siguiente:** ficha de carrera, comparador, PDF generado en servidor. |
-| 8 | Registro, historial y seguimiento | ⏳ Esquema listo (cuentas, guardado, borrado de datos). Falta la UI: Supabase Auth, Mi recorrido, favoritos. |
+| 7 | Informe personalizado | ✅ Web + PDF por impresión + ficha de carrera (`/carreras/[id]`) con la oferta por institución. **Siguiente:** PDF generado en servidor. |
+| 8 | Registro, historial y seguimiento | ✅ Implementado: entrar con código por mail (Google opcional), guardar el informe con consentimiento, Mi recorrido (historial, comparación entre informes, favoritas), descarga de datos y eliminación de cuenta. **Falta:** crear el proyecto de Supabase y confirmar las decisiones abiertas (D21). |
 
 ### Antes de las pruebas controladas (20–30 estudiantes)
 
-- Crear la cuenta gratis de Groq (con retención cero) y hacer 10–15 corridas internas para calibrar.
-- Catálogo: completar al menos título y duración de las carreras que más aparecen.
+Guía operativa en `PILOT.md`; pasos de deploy en `DEPLOY.md`.
+
+- ⏳ Crear las cuentas gratis de Groq (con retención cero), Supabase, Vercel y un SMTP; hacer 10–15 corridas internas para calibrar. **Requiere al equipo.**
+- ✅ Catálogo: título y duración de las carreras que más aparecen (`scripts/top-careers.ts`). Pendiente: revisar las marcadas *a confirmar*.
 - Cuota gratuita de IA: alcanza para ~15–25 evaluaciones completas por día (ver `AI_ARCHITECTURE.md`); organizar las pruebas en tandas.
-- Encuesta breve al final del informe (identificación, descubrimiento, utilidad, confianza).
-- Métricas: finalización, tiempo, abandono por pregunta.
-- Rate limiting en `/api/assessment/*`.
-- Deploy en Vercel con acceso restringido (no indexado, link privado).
-- Consentimiento informado para la prueba: qué se hace con los datos, uso de IA, y aviso a un adulto responsable en menores. Para una prueba controlada se diseña con criterio prudente; la validación legal llega en el hito obligatorio previo al lanzamiento.
+- ✅ Encuesta breve al final del informe (identificación, descubrimiento, utilidad, confianza).
+- ✅ Métricas anónimas: finalización, tiempo, abandono y segundos por pregunta, por grupo, modo y edad (`/admin/piloto`).
+- ✅ Rate limiting en todas las rutas de API (D23).
+- ✅ Acceso restringido: clave por grupo, sin indexar (D25).
+- ✅ Consentimiento del piloto en el onboarding, con aviso a un adulto responsable para menores, y página informativa para familias (`/piloto/adultos`, borrador). La validación legal llega en el hito obligatorio previo al lanzamiento.
 
 ### Hito obligatorio antes del lanzamiento público
 
@@ -64,6 +66,6 @@ Revisión de la metodología por un psicólogo especializado en orientación voc
 
 ## Decisiones abiertas (te consulto cuando lleguemos)
 
-- Proveedor de login para el hito 8 (link mágico por mail vs. Google) y si pedimos mail a menores.
+- Login: se implementó código por mail (por defecto) y Google (opcional, `AUTH_GOOGLE=1`). Falta confirmar cuál queda y si pedimos mail a menores (D21).
 - Cómo se recluta el piloto (colegios o contactos), porque cambia el diseño del consentimiento.
 - Fotografía: producción propia o banco con licencia.

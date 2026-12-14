@@ -26,6 +26,8 @@ export type InstitutionOffer = {
     startNote?: string;
     modality?: string;
     durationText?: string;
+    degreeTitle?: string;
+    toConfirm?: boolean; // duración/título tomados de un resumen de la página oficial: confirmar
     source: string;
     verifiedAt: string;
   }[];
@@ -76,5 +78,9 @@ export type Report = {
   principal: Recommendation[];
   discovery: Recommendation[];
   narrative?: string;
+  /** Frases textuales de sus respuestas abiertas (v0.3): el informe le devuelve sus propias palabras. */
+  echoes?: { prompt: string; text: string }[];
+  /** Preguntas abiertas para que se lleve (v0.3): abrir más que resolver. */
+  questions?: string[];
   closing?: string;
 };

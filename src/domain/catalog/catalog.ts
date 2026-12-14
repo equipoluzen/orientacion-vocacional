@@ -22,7 +22,7 @@ import utdt from "../../../data/catalog/institutions/utdt.json";
 import itba from "../../../data/catalog/institutions/itba.json";
 import { careerKey, classifyFields, displayCareerName, inferLevel, normalize, sentenceCase, type ProgramLevel } from "./classify";
 
-export const CATALOG_VERSION = "2026-11-10";
+export const CATALOG_VERSION = "2026-12-14";
 
 type Zone = "caba" | "gba_norte" | "gba_oeste" | "gba_sur" | "otra";
 
@@ -40,7 +40,19 @@ type RawInstitution = {
   units: { name: string; kind: string; source: string; programs: string[] }[];
   programDetails?: Record<
     string,
-    { startNote?: string; orientations?: string[]; modality?: "presencial" | "virtual" | "mixta"; durationText?: string }
+    {
+      startNote?: string;
+      orientations?: string[];
+      modality?: "presencial" | "virtual" | "mixta";
+      durationText?: string;
+      degreeTitle?: string; // título que otorga, tal como lo publica la fuente
+      // Fuente de la ficha de la carrera (si es distinta del listado) y fecha de consulta.
+      detailSource?: string;
+      detailRetrievedAt?: string;
+      reviewNote?: string; // nota del relevamiento, para el equipo (no se muestra)
+      // true = dato tomado de un resumen del buscador sobre la página oficial, sin leerla directo.
+      toConfirm?: boolean;
+    }
   >;
 };
 
@@ -74,6 +86,8 @@ export type Program = {
   startNote?: string;
   modality?: "presencial" | "virtual" | "mixta"; // solo si la fuente lo publica
   durationText?: string; // tal como lo publica la fuente
+  degreeTitle?: string; // tal como lo publica la fuente
+  toConfirm?: boolean;
   pending: string[];
 };
 
@@ -125,8 +139,8 @@ function build() {
           officialName,
           displayName: sentenceCase(officialName),
           units: [{ name: unit.name, kind: unit.kind }],
-          source: unit.source,
-          verifiedAt: raw.verifiedAt,
+          source: details?.detailSource ?? unit.source,
+          verifiedAt: details?.detailRetrievedAt ?? raw.verifiedAt,
           level,
           fields: classifyFields(officialName),
           careerId: (level === "profesorado" ? "prof-" : "") + key.replace(/ /g, "-"),
@@ -134,8 +148,13 @@ function build() {
           startNote: details?.startNote,
           modality: details?.modality,
           durationText: details?.durationText,
+          degreeTitle: details?.degreeTitle,
+          toConfirm: details?.toConfirm,
           pending: PENDING_FIELDS.filter(
-            (f) => !(f === "modalidad" && details?.modality) && !(f === "duración" && details?.durationText),
+            (f) =>
+              !(f === "modalidad" && details?.modality) &&
+              !(f === "duración" && details?.durationText) &&
+              !(f === "título" && details?.degreeTitle),
           ),
         };
         byName.set(officialName, p);

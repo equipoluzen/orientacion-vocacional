@@ -4,6 +4,12 @@ import { LinkButton } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 import { SceneCards } from "@/components/landing/scene-cards";
 import { DIMENSIONS } from "@/domain/methodology/dimensions";
+import { ThemePicker } from "@/features/theme/theme-picker";
+
+// Constante de build (no importar STATIC_MODE de un módulo "use client" en un componente de servidor).
+const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+// Mi recorrido solo se muestra con cuentas de estudiantes (no en el piloto por defecto).
+const SHOW_JOURNEY = !STATIC_MODE && process.env.STUDENT_ACCOUNTS === "1" && Boolean(process.env.SUPABASE_URL);
 
 const DIMENSION_COPY: Record<string, string> = {
   intereses: "Los temas y actividades que te atraen, incluso los que todavía no nombraste.",
@@ -18,9 +24,9 @@ const DIMENSION_COPY: Record<string, string> = {
 
 const STEPS = [
   { t: "Contanos un poco de vos", d: "Edad aproximada, año del secundario y zona. Sin nombre ni mail." },
-  { t: "Explorá", d: "Situaciones, escenarios y algunas preguntas abiertas. Termina cuando tenemos información suficiente, no a la pregunta 20." },
-  { t: "Leé tu informe", d: "Áreas afines, por qué aparecen, qué podría no encajar y qué conviene explorar después." },
-  { t: "Seguí cuando quieras", d: "Más adelante vas a poder guardar, comparar y actualizar tus resultados con una cuenta." },
+  { t: "Contá", d: "Situaciones, frases para completar y preguntas abiertas. Podés decir las cosas con tus palabras. Termina cuando hay suficiente, no a la pregunta 20." },
+  { t: "Mirá tu mapa", d: "Lo que fuiste contando, campos y carreras para mirar, por qué aparecen, qué podría no encajar y preguntas para seguir pensando." },
+  { t: "Volvé cuando quieras", d: "Lo que te interesa cambia, y está bien. Podés explorar de nuevo y ver qué se movió." },
 ];
 
 export default function Landing() {
@@ -31,16 +37,18 @@ export default function Landing() {
         <Horizon intensity={0.8} />
         <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:pt-7">
           <Wordmark />
-          <Link href="/privacidad" className="text-[14px] text-[var(--text-muted)] hover:text-frost">
-            Tus datos
-          </Link>
+          <nav className="flex items-center gap-5 text-[14px] text-[var(--text-muted)]">
+            <ThemePicker />
+            <Link href="/privacidad" className="hover:text-frost">Tus datos</Link>
+            {SHOW_JOURNEY && <Link href="/mi-recorrido" className="hover:text-frost">Mi recorrido</Link>}
+          </nav>
         </header>
 
         <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center px-5 pt-[11vh] text-center sm:pt-[13vh]">
-          <h1 className="rise display text-[42px] sm:text-[76px]">Antes de elegir<br className="sm:hidden" /> qué estudiar,</h1>
+          <h1 className="rise display text-[42px] sm:text-[76px]">Antes de decidir<br className="sm:hidden" /> nada,</h1>
           <div
-            className="rise glass mt-5 rounded-[24px] px-5 pb-2.5 pt-1 sm:rounded-[26px] shadow-[0_0_60px_-10px_rgb(184_220_212/0.55)] sm:px-9"
-            style={{ animationDelay: "160ms" }}
+            className="rise glass mt-5 rounded-[24px] px-5 pb-2.5 pt-1 sm:rounded-[26px] shadow-[0_0_60px_-10px_var(--glow-mint)] sm:px-9"
+            style={{ animationDelay: "90ms" }}
           >
             <span className="voice whitespace-nowrap text-[35px] text-white [text-shadow:0_0_24px_rgb(232_238_240/0.55)] sm:text-[78px]">
               conocé lo que te mueve
@@ -48,9 +56,9 @@ export default function Landing() {
           </div>
           <p
             className="rise mt-7 max-w-[34ch] text-[16px] leading-relaxed text-[var(--text-muted)] sm:text-[18px]"
-            style={{ animationDelay: "320ms" }}
+            style={{ animationDelay: "180ms" }}
           >
-            Una exploración vocacional que se adapta a vos y te explica por qué te muestra cada carrera.
+            Una charla para pensar qué te interesa y por dónde podrías seguir. No te dice qué estudiar: te ayuda a abrir el mapa.
           </p>
 
           <div className="mt-auto flex flex-col items-center gap-3 pb-14 pt-10 sm:pb-16">
@@ -79,7 +87,7 @@ export default function Landing() {
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-48"
-          style={{ background: "linear-gradient(180deg, rgb(155 203 212 / .35), transparent)" }}
+          style={{ background: "linear-gradient(180deg, color-mix(in srgb, var(--color-sky) 35%, transparent), transparent)" }}
         />
         <div className="relative mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-20">
           <h2 className="display text-[34px] sm:text-[52px]">Cómo funciona</h2>
@@ -102,7 +110,7 @@ export default function Landing() {
         <div
           aria-hidden
           className="absolute -right-40 top-10 h-[520px] w-[520px] rounded-full opacity-40"
-          style={{ background: "radial-gradient(closest-side, #9bcbd4, transparent)", filter: "blur(40px)" }}
+          style={{ background: "radial-gradient(closest-side, var(--color-sky), transparent)", filter: "blur(40px)" }}
         />
         <div className="relative mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-20">
           <div>

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { limited } from "@/server/rate-limit";
 import { AssessmentStateSchema } from "@/domain/methodology/schemas";
 import { nextStep } from "@/domain/methodology/engine";
-import { buildProfile, overallCoverage, resolveItem } from "@/domain/methodology/profile";
+import { buildProfile, itemText, overallCoverage, resolveItem } from "@/domain/methodology/profile";
 import { DIMENSIONS } from "@/domain/methodology/dimensions";
 import type { Item, ResponseRecord } from "@/domain/methodology/types";
 import { digest, facetSnapshot } from "@/domain/report/digest";
@@ -18,6 +19,8 @@ export const maxDuration = 45;
  * próximo paso. Para visitantes no se persiste nada en el servidor.
  */
 export async function POST(req: Request) {
+  const block = limited("next", req);
+  if (block) return block;
   const parsed = AssessmentStateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_state" }, { status: 400 });
 
@@ -32,7 +35,7 @@ export async function POST(req: Request) {
   if (useAI && last?.answer.kind === "text" && !last.derived) {
     const item = resolveItem(last);
     if (item) {
-      const res = await analyzeOpenAnswer(providerLLM, item.prompt, last.answer.text);
+      const res = await analyzeOpenAnswer(providerLLM, itemText(item), last.answer.text);
       trace.push(res.trace);
       if (res.data) {
         last.derived = { signals: res.data.signals, themes: res.data.themes };
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
       focus: step.focus,
       gaps: step.gaps,
       recent: digest(responses).slice(-6),
-      askedPrompts: responses.map((r) => resolveItem(r)?.prompt ?? "").filter(Boolean).slice(-12),
+      askedPrompts: responses.map((r) => { const it = resolveItem(r); return it ? itemText(it) : ""; }).filter(Boolean).slice(-12),
       facets: facetSnapshot(buildProfile(responses, onboarding)),
       generatedCount: responses.filter((r) => r.generatedItem).length,
       nextGenIndex: responses.filter((r) => r.itemId.startsWith("gen-")).length + 1,

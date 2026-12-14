@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DIMENSIONS, FACET_KEYS, FACETS, isFacetKey, type DimensionId, type FacetKey } from "@/domain/methodology/dimensions";
 import type { Candidate } from "@/domain/methodology/engine";
 import type { Item, Signals } from "@/domain/methodology/types";
+import { itemText } from "@/domain/methodology/profile";
 import type { DigestLine } from "@/domain/report/digest";
 import type { LLM, LLMResult } from "./llm";
 import { PROMPTS } from "./prompts";
@@ -62,7 +63,7 @@ export async function planNextQuestion(llm: LLM, input: PlanInput): Promise<LLMR
       `\n<respuestas>\nÚltimas respuestas:\n${input.recent.map((l) => `- ${l.prompt} → ${l.answer}`).join("\n")}\n</respuestas>`,
       `\nYa preguntado (no repetir):\n${input.askedPrompts.map((p) => `- ${p}`).join("\n")}`,
       `\nBanco disponible (id · dimensión · motivo sugerido · pregunta):\n${input.candidates
-        .map((c) => `${c.item.id} · ${c.item.dimension} · ${c.reason} · ${c.item.prompt}`)
+        .map((c) => `${c.item.id} · ${c.item.dimension} · ${c.reason} · ${itemText(c.item)}`)
         .join("\n")}`,
     ].join("\n"),
     plannerSchema(bankIds),

@@ -1,8 +1,32 @@
-# Metodología del test — v0.2.0
+# Metodología del test — v0.3.0
 
 > Herramienta de **exploración y orientación vocacional asistida por IA**. No es un test psicométrico validado, ni un diagnóstico psicológico, ni reemplaza una orientación profesional. Así se presenta en la landing, el onboarding y el informe.
 >
 > Decisión del 10/11/2026: la metodología inicial se desarrolla con IA, sin especialistas externos. Incorporar más adelante a un psicólogo especializado en orientación vocacional queda como posibilidad, no como requisito del MVP.
+
+## v0.3 · Conversación en vez de cuestionario (14/12/2026)
+
+Cambios a partir de la devolución de un psicólogo que probó la app. Sus puntos, resumidos:
+
+- se nota demasiado que es un cuestionario con ramas según las respuestas;
+- tendría que ser más libre e interpretar sin que la persona lo note, apelando a lo singular y lo subjetivo;
+- está pensado desde el adulto (resolver qué va a estudiar el hijo) más que desde el chico;
+- tendría que abrir a pensar el campo educativo más que resolver.
+
+Lo que cambió, sin romper el motor ni el modo sin IA:
+
+| Antes | Ahora |
+|---|---|
+| Barras de avance por dimensión durante el test | Solo el horizonte que se ilumina y una línea tranquila ("Sin apuro…"). Las dimensiones siguen existiendo por dentro. |
+| Rótulos que delatan la mecánica ("¿Cuánto te identifica esta frase?", "Pregunta formulada a partir de tus respuestas") | Sin rótulos; las frases se presentan como algo que la persona podría decir ("¿Te pasa?"). |
+| Apertura con una lista para marcar | Con IA, se abre con un relato libre ("Últimamente me engancho mucho con…"). Sin IA, sigue la apertura de opciones. |
+| Abiertas como preguntas largas | **Frases para completar** (`stem`): "Me enoja mucho cuando…", "Alguien que admiro es… porque…", "Podría pasarme horas hablando de…", entre otras. Con IA se piden al menos 3 respuestas con palabras propias (antes 2). |
+| Solo se podía elegir entre opciones | Con IA, en cualquier pregunta: **"Ninguna me representa: lo digo a mi manera"**. El texto lo interpreta la IA (las mismas señales que una abierta). |
+| Planificador enfocado en cubrir dimensiones | Prompt 1.2.0: retomar lo que la persona dijo con sus palabras y preguntar por lo singular; escenas y recuerdos antes que escalas; nunca preguntar qué carrera quiere ni en clave de resolver; interpretar en silencio, sin anunciarlo. |
+| Informe "Lo que vimos en tus respuestas" y "Carreras para explorar" | "Lo que fuiste contando", **"Con tus palabras"** (sus frases textuales), "Puertas para mirar" (ninguna es la respuesta) y **"Preguntas para llevarte"** (con IA, específicas a lo que respondió; sin IA, armadas desde su perfil). |
+| Landing "Antes de elegir qué estudiar" | "Antes de decidir nada, conocé lo que te mueve": una charla para abrir el mapa, no para que te digan qué estudiar. |
+
+Pendiente para validar en el piloto: si la apertura libre baja la finalización (se mide), si las frases para completar se responden o se saltean, y si "Preguntas para llevarte" sube la puntuación de "descubrimiento" en la encuesta.
 
 ## Dimensiones y facetas
 
@@ -43,7 +67,7 @@ Ver `RECOMMENDATIONS.md`. Resumen: la IA elige y explica carreras **solo entre l
 
 ## Versionado
 
-- `METHODOLOGY_VERSION` (hoy `0.2.0`) se guarda en cada evaluación.
+- `METHODOLOGY_VERSION` (hoy `0.3.0`) se guarda en cada evaluación.
 - Cada ítem del banco tiene `version`; las preguntas generadas viajan con su definición completa.
 - Cada prompt tiene `id` y `version`; cada evaluación registra modelo y versión de prompt de cada llamada.
 

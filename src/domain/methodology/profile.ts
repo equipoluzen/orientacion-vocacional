@@ -42,10 +42,22 @@ export function resolveItem(r: ResponseRecord): Item | undefined {
   return r.generatedItem ?? ITEM_BY_ID.get(r.itemId) ?? hobbyItemFromId(r.itemId);
 }
 
+/** Texto completo de un ítem (en las frases para completar, el comienzo de la frase está en `stem`). */
+export function itemText(item: Item): string {
+  return item.format === "open" && item.stem ? `${item.prompt} «${item.stem}»` : item.prompt;
+}
+
 /** Señales + etiqueta legible de una respuesta. */
 export function interpret(item: Item, r: ResponseRecord): { signals: Signals; label: string }[] {
   const a = r.answer;
   if (a.kind === "skip") return [];
+  // Respuesta con palabras propias (en una abierta, o "lo digo a mi manera" en cualquier ítem):
+  // cuenta lo que la IA extrajo del texto. Sin IA, no suma señales.
+  if (a.kind === "text") {
+    if (!r.derived) return [];
+    const label = r.derived.themes.length ? `Mencionaste: ${r.derived.themes.join(", ")}` : "Lo contaste con tus palabras";
+    return [{ signals: r.derived.signals, label }];
+  }
   switch (item.format) {
     case "single":
     case "scenario":
@@ -68,15 +80,12 @@ export function interpret(item: Item, r: ResponseRecord): { signals: Signals; la
       const side = v < 0 ? item.left : item.right;
       return [{ signals: scale(side.signals, Math.abs(v) / 2), label: side.label }];
     }
-    case "open": {
-      if (a.kind !== "text" || !r.derived) return [];
-      const label = r.derived.themes.length ? `Mencionaste: ${r.derived.themes.join(", ")}` : "Respuesta abierta";
-      return [{ signals: r.derived.signals, label }];
-    }
+    case "open":
+      return []; // las respuestas de texto se interpretan arriba
   }
 }
 
-export const LIKERT_LABELS = ["Nada", "Poco", "Más o menos", "Bastante", "Mucho"];
+export const LIKERT_LABELS = ["Nada que ver", "Poco", "Más o menos", "Bastante", "Muchísimo"];
 
 function scale(s: Signals, f: number): Signals {
   const out: Signals = {};

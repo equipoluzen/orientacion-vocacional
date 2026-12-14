@@ -1,6 +1,6 @@
 # Modelo de datos (v0.2)
 
-SQL: `supabase/migrations/0001_init.sql` y `0002_catalog_ai.sql`; datos del catálogo: `supabase/seed/catalog.sql` (generado). RLS activado en todas las tablas. Migraciones y seed probados contra PostgreSQL 16 con un esquema `auth` simulado, incluidas las políticas RLS.
+SQL: `supabase/migrations/0001_init.sql`, `0002_catalog_ai.sql` y `0003_accounts_pilot.sql`; datos del catálogo: `supabase/seed/catalog.sql` (generado). RLS activado en todas las tablas. Migraciones, seed y políticas RLS se prueban en cada `npm test` contra PostgreSQL embebido (PGlite) con un esquema `auth` simulado (`src/test/db.test.ts`).
 
 ## Tres zonas
 
@@ -34,11 +34,15 @@ saved_careers · comparisons
 
 **Trazabilidad de IA.** `assessments.engine` guarda modo (IA o reglas), modelos y versiones de prompt de cada llamada; `assessments.catalog_version` la versión del catálogo; `profiles.exploratory` el perfil interpretado por IA; `recommendations.why` la explicación.
 
-**Eliminación.** `delete_my_data()` (security definer, solo `authenticated`) borra en cascada todo lo del usuario.
+**Eliminación.** `delete_my_data()` borra los datos del usuario; `delete_my_account()` (0003) borra además su fila de `auth.users`. Ambas son `security definer` y solo para `authenticated`.
+
+**Informe guardado (0003).** `assessments.report` guarda la foto del informe tal como se vio (D22) y `assessments.cohort` el grupo del piloto. `saved_careers.career_key` permite marcar como favorita una carrera del catálogo en JSON; un `check` exige exactamente un destino.
+
+**Piloto (0003).** `pilot_events` (inicio, respuesta, atrás, fin, informe, guardado, encuesta; con `run_id` aleatorio, posición, id de pregunta, milisegundos y `meta` acotada) y `pilot_feedback` (cuatro puntajes 1–5 y comentario). Cualquiera puede insertar con límites de tamaño; solo `admin` lee. La vista `pilot_runs` (`security_invoker`) resume cada recorrido.
 
 **Datos mínimos del usuario.** Sin nombre, DNI ni fecha de nacimiento: rango de edad, año escolar, zona aproximada, versión de consentimiento aceptada. El mail vive solo en `auth.users` (Supabase Auth).
 
-**Retención.** `assessments.expires_at` + job programado (comentado en la migración) para purgar. El plazo final se confirma en la revisión legal previa al lanzamiento.
+**Retención.** `assessments.expires_at` + purgas diarias con `pg_cron`, programadas al final de 0003 si la extensión está activa (también métricas del piloto a 180 días y cuentas nunca usadas a 7). El plazo final se confirma en la revisión legal previa al lanzamiento.
 
 ## Roles
 

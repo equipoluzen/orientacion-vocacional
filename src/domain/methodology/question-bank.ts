@@ -72,6 +72,13 @@ const o = (id: string, label: string, signals: Signals): Option => ({ id, label,
 
 export const QUESTION_BANK: Item[] = [
   // ───────────────────────── Apertura ─────────────────────────
+  // Con IA, se arranca escuchando y no con una lista para marcar (v0.3, devolución del psicólogo).
+  open("op-relato", "intereses", "Para arrancar, contanos algo tuyo.", {
+    kind: "opening",
+    stem: "Últimamente me engancho mucho con…",
+    placeholder: "Una serie, un juego, un tema, algo que hacés con amigos… lo que sea.",
+    helper: "No hay respuestas correctas. Escribí como le contarías a alguien.",
+  }),
   multi("op-horas", "intereses", "¿Qué cosas podrías hacer durante horas sin darte cuenta?", 3, [
     o("a", "Armar o programar algo en la compu", { "int.tecnologia": 1.5, "hab.digital": 1, "mod.crear": 0.5 }),
     o("b", "Dibujar, editar videos, diseñar o hacer música", { "int.arte_diseno": 1.5, "mod.crear": 1, "hab.visual": 0.8 }),
@@ -345,9 +352,17 @@ export const QUESTION_BANK: Item[] = [
 
   // ───────────────────────── Abiertas (requieren consentimiento IA) ─────────────────────────
   open("open-orgullo", "intereses", "Contanos algo que hayas hecho (en el cole, en casa o con amigos) que te haya hecho sentir orgullo. ¿Qué parte disfrutaste más?", { placeholder: "Puede ser algo chico. Lo importante es qué disfrutaste." }),
-  open("open-martes", "motivaciones", "Imaginá que ya terminaste de estudiar y te va bien. ¿Qué estás haciendo un martes a la mañana?", { placeholder: "Dónde estás, con quién, qué hacés…" }),
+  // v2: sin "ya terminaste de estudiar y te va bien" (encuadre de resultado, más del adulto que de la persona).
+  open("open-martes", "estilo_vida", "Pensá en un martes cualquiera dentro de unos años. Uno que te guste.", { version: 2, stem: "Me imagino…", placeholder: "Dónde estás, con quién, qué hacés, cómo te sentís…" }),
   open("open-imposible", "intereses", "¿Hay alguna carrera o trabajo que te llame la atención pero te parezca poco realista? ¿Por qué?", { placeholder: "Si no hay ninguna, podés saltearla." }),
   open("open-problema", "valores", "¿Qué problema del mundo o de tu entorno te gustaría ayudar a resolver?"),
+
+  // Frases para completar (v0.3): lo singular y lo subjetivo, sin que parezca un cuestionario.
+  open("frase-enoja", "valores", "Completá la frase como te salga.", { stem: "Me enoja mucho cuando…", placeholder: "Algo que veas en tu barrio, en el cole, en el mundo…" }),
+  open("frase-admiro", "motivaciones", "Completá la frase como te salga.", { stem: "Alguien que admiro es… porque…", placeholder: "Puede ser alguien conocido, de tu familia, de internet…" }),
+  open("frase-horas", "intereses", "Completá la frase como te salga.", { stem: "Podría pasarme horas hablando de…", placeholder: "Aunque a los demás les parezca raro." }),
+  open("frase-sale", "habilidades", "Completá la frase como te salga.", { stem: "Algo que me sale bien y casi nadie sabe es…", placeholder: "Puede ser algo chico o que no tenga que ver con el colegio." }),
+  open("frase-cambiaria", "academicas", "Completá la frase como te salga.", { stem: "Si pudiera cambiar algo de cómo se aprende en el colegio…", placeholder: "Lo que te aburre, lo que te gustaría probar…" }),
 ];
 
 export const ITEM_BY_ID = new Map(QUESTION_BANK.map((i) => [i.id, i]));

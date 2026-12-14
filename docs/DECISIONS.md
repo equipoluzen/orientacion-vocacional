@@ -43,3 +43,23 @@
 **D18 · Clasificación editorial explícita.** El tipo de formación, los campos de estudio y la agrupación en carreras se derivan del nombre oficial con reglas (`classify.ts`) y se documentan como editoriales, no como datos de la institución. Los ciclos de complementación se excluyen de las recomendaciones.
 
 **D19 · Nada identificable en los prompts** (sin edad, año ni zona) y retención cero activada en el proveedor.
+
+**D21 · Login con código por mail; Google opcional.** *(Provisoria, pendiente de confirmación del equipo.)* El mail trae un código de 6 dígitos que se escribe en la misma pestaña. Así no se pierde el informe del visitante: un link mágico abre otra pestaña, y `sessionStorage` no se comparte entre pestañas. También funciona si el mail se abre en otro dispositivo. Google queda implementado detrás de `AUTH_GOOGLE=1`. **Abierto:** si se pide mail a menores. Hoy la cuenta es opcional, el test completo no la necesita, y guardar pide consentimiento con aviso a un adulto responsable para 15–17.
+
+**D22 · Guardar = foto del informe.** Al guardar se almacena el informe tal como se vio (`assessments.report`, validado con `ReportSchema`) más las tablas normalizadas. Mi recorrido muestra exactamente lo que la persona leyó, aunque cambien el catálogo o los prompts, y permite comparar informes entre sí.
+
+**D23 · Rate limiting en dos niveles.** Un curso entero comparte una IP (NAT del colegio), así que limitar solo por IP bloquearía el piloto. Hay un límite por recorrido (`x-run-id`) o por mail y un techo alto por IP. Es en memoria y por instancia: alcanza para el piloto; para el lanzamiento conviene un almacén compartido.
+
+**D24 · Métricas del piloto anónimas y solo con clave de grupo.** Un id aleatorio por recorrido, sin contenido de respuestas ni identificadores. Fuera del piloto no se registra nada. Las métricas se leen solo con rol admin (RLS) y se purgan a los 180 días.
+
+**D25 · Acceso al piloto por clave de grupo.** `PILOT_CODES` define una clave por cohorte; `proxy.ts` pide la clave antes de cualquier página o API. Todo el sitio va con `noindex`. La cohorte se guarda en los informes guardados y en las métricas para comparar grupos.
+
+**D26 · Consentimiento versionado.** `CONSENT_VERSION` se guarda en `users`. Si cambia el texto, se vuelve a pedir antes de guardar.
+
+**D27 · Detalles por oferta con procedencia propia.** Título y duración se agregan con `scripts/merge-program-details.ts`: verifica el dominio de la fuente, nunca pisa datos existentes y marca *a confirmar* lo que viene de fuentes viejas o indirectas. La ficha y el informe muestran esa marca.
+
+**D28 · Conversación en vez de cuestionario (metodología 0.3.0).** A partir de la devolución de un psicólogo: el test no muestra su mecánica (sin barras por dimensión ni rótulos), abre con un relato libre, usa frases para completar y permite responder cualquier pregunta con palabras propias cuando la IA está activa. El informe le devuelve a la persona sus propias frases, le deja preguntas para pensar y presenta las carreras como puertas, no como la respuesta. Está pensado para el chico o la chica, no para resolverle la pregunta al adulto. El motor por reglas y el modo sin IA siguen funcionando igual. Detalle en `METHODOLOGY.md`.
+
+**D29 · Piloto sin cuentas de estudiantes.** `STUDENT_ACCOUNTS=0` (valor por defecto) apaga guardar informes, Mi recorrido y favoritas sincronizadas: las rutas devuelven 404 y la interfaz no las muestra. Supabase queda solo para las métricas anónimas, la encuesta y el ingreso del equipo a `/admin/piloto`. Así no se pide mail a menores ni hace falta un servicio de mail propio. Las cuentas se retoman después del piloto, con la revisión legal; se prenden con `STUDENT_ACCOUNTS=1`.
+
+**D30 · Paletas a elección.** Tres paletas más vivas (Atardecer, Aurora, Eléctrica), elegidas con capturas en `docs/paletas/`. Cada persona cambia la suya con tres círculos en el encabezado; se guarda solo en su navegador (`localStorage`, clave `ovo-tema`) y no se envía a ningún lado. Atardecer es la de por defecto. Los colores son variables CSS por tema (`globals.css`), incluido el horizonte; todos los textos superan contraste 4.5:1. Un script corto en `<head>` aplica la elección antes de pintar, para que no parpadee.

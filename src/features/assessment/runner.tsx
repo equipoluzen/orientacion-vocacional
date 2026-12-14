@@ -9,8 +9,17 @@ import { CARE_RESOURCES } from "./care-resources";
 import { FlowShell } from "./flow-shell";
 import { QuestionView } from "./question-view";
 import { loadSession, saveSession, type SessionState } from "./session";
+import { track } from "@/features/pilot/track";
 
 type Progress = { overall: number; dimensions: { id: string; label: string; ratio: number }[] };
+
+/** Una línea tranquila en lugar de una barra de progreso. */
+function closing(overall: number) {
+  if (overall < 0.25) return "Sin apuro. Esto no tiene respuestas correctas.";
+  if (overall < 0.6) return "Vamos bien. Seguí contando como te salga.";
+  if (overall < 0.9) return "Ya tenemos bastante. Un poco más y armamos tu mapa.";
+  return "Casi listo.";
+}
 
 export function Runner() {
   const router = useRouter();
@@ -20,6 +29,7 @@ export function Runner() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [care, setCare] = useState(false);
+  const [ownWords, setOwnWords] = useState(false);
 
   const advance = useCallback(
     async (s: SessionState) => {
@@ -31,9 +41,11 @@ export function Runner() {
           aiTrace: [...(s.aiTrace ?? []), ...data.trace].slice(-80),
         };
         if (data.wellbeing) setCare(true);
+        setOwnWords(Boolean(data.aiActive));
         setProgress(data.progress);
         if (data.step.type === "done") {
           saveSession({ ...next, finished: true });
+          track("finish", { position: next.responses.length, meta: { answered: next.responses.length } });
           router.push("/explorar/informe");
           return;
         }
@@ -41,9 +53,13 @@ export function Runner() {
         setSession(next);
         setItem(data.step.item);
         setBusy(false);
-      } catch {
+      } catch (e) {
         setSession(s);
-        setError("No pudimos cargar la siguiente pregunta. Revisá tu conexión e intentá de nuevo.");
+        setError(
+          e instanceof Error && e.message === "429"
+            ? "Vamos un poco rápido. Esperá unos segundos y tocá Reintentar."
+            : "No pudimos cargar la siguiente pregunta. Revisá tu conexión e intentá de nuevo.",
+        );
         setBusy(false);
       }
     },
@@ -80,11 +96,13 @@ export function Runner() {
       answer: a,
       ...(item.generated ? { generatedItem: item } : {}),
     };
+    track("answer", { position: session.responses.length + 1, itemId: item.id });
     go({ ...session, responses: [...session.responses, rec] });
   }
 
   function back() {
     if (!session || session.responses.length === 0) return;
+    track("back", { position: session.responses.length - 1 });
     go({ ...session, responses: session.responses.slice(0, -1) });
   }
 
@@ -99,22 +117,12 @@ export function Runner() {
         </Button>
       }
     >
+      {/* Sin barras por dimensión (v0.3): no tiene que sentirse como un cuestionario que se completa.
+          El avance se ve en el horizonte, que se ilumina a medida que la persona cuenta más. */}
       {progress && (
-        <div className="mb-8" aria-label="Cuánto te conocemos hasta ahora">
-          <div className="flex gap-1.5">
-            {progress.dimensions.map((d) => (
-              <span key={d.id} title={d.label} className="relative h-1 flex-1 overflow-hidden rounded-full bg-white/12">
-                <span
-                  className="absolute inset-y-0 left-0 rounded-full bg-mint transition-[width] duration-700"
-                  style={{ width: `${d.ratio * 100}%` }}
-                />
-              </span>
-            ))}
-          </div>
-          <p className="mt-2.5 text-[13px] text-[var(--text-faint)]">
-            El test termina cuando tenemos una idea equilibrada de vos, no en un número fijo de preguntas.
-          </p>
-        </div>
+        <p className="mb-8 text-[13px] text-[var(--text-faint)]" aria-live="polite">
+          {closing(progress.overall)}
+        </p>
       )}
 
       {care && (
@@ -144,7 +152,13 @@ export function Runner() {
 
       {item ? (
         <div className={busy ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}>
-          <QuestionView key={`${item.id}-${session?.responses.length}`} item={item} busy={busy} onAnswer={answer} />
+          <QuestionView
+            key={`${item.id}-${session?.responses.length}`}
+            item={item}
+            busy={busy}
+            ownWords={ownWords}
+            onAnswer={answer}
+          />
         </div>
       ) : (
         !error && <p className="voice mt-20 text-center text-[28px] text-[var(--text-muted)]">Preparando la primera pregunta…</p>

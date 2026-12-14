@@ -3,7 +3,7 @@
  * No incluye edad, año escolar ni zona: no hacen falta para interpretar.
  */
 import { FACETS } from "../methodology/dimensions";
-import { interpret, resolveItem, type Profile } from "../methodology/profile";
+import { interpret, itemText, resolveItem, type Profile } from "../methodology/profile";
 import type { ResponseRecord } from "../methodology/types";
 
 export type DigestLine = { itemId: string; dimension: string; prompt: string; answer: string };
@@ -17,7 +17,7 @@ export function digest(responses: ResponseRecord[]): DigestLine[] {
     if (r.answer.kind === "text") answer = `«${r.answer.text}»`;
     else if (item.format === "context") continue; // el contexto va aparte
     else answer = interpret(item, r).map((x) => x.label).join(" · ") || "En el medio";
-    out.push({ itemId: r.itemId, dimension: item.dimension, prompt: item.prompt, answer });
+    out.push({ itemId: r.itemId, dimension: item.dimension, prompt: itemText(item), answer });
   }
   return out;
 }

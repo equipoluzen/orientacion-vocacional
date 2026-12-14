@@ -9,7 +9,9 @@
 | Rango de edad, año del secundario, zona aproximada | Navegador (visitante) · `users`/`assessments` (con cuenta) | No |
 | Respuestas del test | Navegador (visitante) · `responses` (con cuenta) | Al proveedor de IA (Groq), solo con consentimiento, sin datos identificatorios |
 | Perfil y recomendaciones | Navegador · `profiles`, `recommendations` (con cuenta) | No |
-| Mail (solo si crea cuenta, hito 8) | `auth.users` de Supabase | No |
+| Mail (solo si crea cuenta) | `auth.users` de Supabase | Al servicio de mail (SMTP) que manda el código |
+| Informe guardado (foto) | `assessments.report` (con cuenta) | No |
+| Métricas del piloto (sin contenido ni identificadores) | `pilot_events`, `pilot_feedback` | No |
 
 No se piden nombre, DNI, fecha de nacimiento ni domicilio.
 
@@ -22,18 +24,24 @@ No se piden nombre, DNI, fecha de nacimiento ni domicilio.
 - **Respuestas como datos** en los prompts (defensa contra inyección); salidas validadas.
 - **Secretos solo en el servidor.** `server-only` impide importar esos módulos desde el cliente; no hay variables `NEXT_PUBLIC_` con claves.
 - **RLS en todas las tablas** (probado contra Postgres 16): cada estudiante ve solo lo suyo; no puede asignarse roles; el catálogo solo lo editan editores y administradores; el público ve solo lo verificado.
-- **Eliminación.** `delete_my_data()` borra en cascada evaluaciones, respuestas, perfiles, recomendaciones, guardados y comparaciones del usuario autenticado.
-- **Retención.** `assessments.expires_at` (365 días por defecto, a confirmar) y purga programada (job comentado en la migración 0001).
+- **Eliminación.** Desde Mi recorrido: borrar un informe, o eliminar la cuenta (`delete_my_account()` borra `auth.users` y todo lo asociado en cascada; hay que escribir ELIMINAR para confirmar).
+- **Acceso (exportación).** "Descargar mis datos" en Mi recorrido baja un JSON con la cuenta, los informes y las favoritas.
+- **Cuenta opcional y con consentimiento propio.** Guardar pide aceptar un texto versionado (`CONSENT_VERSION`); para 15–17, además, confirmar que un adulto responsable lo sabe. Se entra con un código por mail; no hay contraseñas.
+- **Rate limiting** en todas las rutas de API, por recorrido o mail y por IP (D23).
+- **Métricas del piloto anónimas.** Solo con clave de grupo; id aleatorio por recorrido, sin respuestas ni identificadores; lectura solo para admin; purga a 180 días.
+- **Sitio no indexado** (`robots.txt` y `X-Robots-Tag`) y, en el piloto, con clave de acceso.
+- **Retención.** Purgas diarias con `pg_cron` (programadas en 0003): evaluaciones al vencer `expires_at` (365 días), métricas del piloto a los 180 días y cuentas que pidieron un código y nunca entraron a los 7 días. Plazos a confirmar en la revisión legal.
+- **Sesión.** Cookies `httpOnly`, `Secure` en producción y `SameSite=Lax`; el link del mail usa PKCE y solo vale en el navegador que lo pidió; escrituras a la API solo desde el propio sitio y en JSON.
 - **Sin publicidad.** Las respuestas no se usan para publicidad personalizada; no hay cookies de terceros ni trackers.
 - **Bienestar.** Si el análisis de una respuesta abierta sugiere malestar serio, se muestran líneas de ayuda (0800-999-0091 salud mental 24 h; 135 CABA y GBA). Confirmar con fuente oficial antes de las pruebas.
 
 ## Pendiente técnico
 
-- Baja de `auth.users` desde una función de servidor con privilegios (complementa `delete_my_data`).
-- Exportación de datos propios (derecho de acceso).
-- Rate limiting de `/api/assessment/*`.
 - Con persistencia: recalcular en servidor las señales de respuestas abiertas en vez de confiar en las que envía el cliente.
-- Analytics sin identificadores personales.
+- Rate limiting con almacén compartido para el lanzamiento (hoy en memoria por instancia).
+- Rectificación: hoy se corrige borrando y volviendo a hacer el test.
+- Decidir si se pide mail a menores (D21).
+- Elegir el SMTP y revisar su política de datos (procesa el mail).
 - Confirmar en la cuenta de Groq que la retención cero quedó activa y documentar la región de procesamiento.
 
 ## Para la revisión legal (antes del lanzamiento público)

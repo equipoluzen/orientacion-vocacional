@@ -32,6 +32,14 @@ const schema = z.object({
   AI_BASE_URL: z.string().url().optional(), // para pruebas o un endpoint compatible
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  // Login con Google además del código por mail. Requiere configurar el proveedor en Supabase.
+  AUTH_GOOGLE: z.enum(["0", "1"]).default("0"),
+  // Cuentas de estudiantes (guardar informes, Mi recorrido, favoritas). Apagadas por defecto:
+  // el piloto usa Supabase solo para métricas anónimas y encuesta, sin pedir mail a nadie.
+  // El equipo igual puede entrar para ver el panel del piloto.
+  STUDENT_ACCOUNTS: z.enum(["0", "1"]).default("0"),
+  // URL pública del sitio (https://...). Se usa para los links de vuelta del login.
+  SITE_URL: z.string().url().optional(),
 });
 
 const blank = (v?: string) => (v && v.trim() ? v : undefined);
@@ -47,7 +55,11 @@ const raw = schema.parse({
   AI_BASE_URL: blank(process.env.AI_BASE_URL),
   SUPABASE_URL: blank(process.env.SUPABASE_URL),
   SUPABASE_ANON_KEY: blank(process.env.SUPABASE_ANON_KEY),
+  AUTH_GOOGLE: blank(process.env.AUTH_GOOGLE),
+  SITE_URL: blank(process.env.SITE_URL),
+  STUDENT_ACCOUNTS: blank(process.env.STUDENT_ACCOUNTS),
 });
+// PILOT_CODES se lee en pilot-codes.ts (lo usa también proxy.ts).
 
 const preset = PRESETS[raw.AI_PROVIDER];
 
@@ -61,3 +73,5 @@ export const env = {
 
 export const aiEnabled = Boolean(env.AI_API_KEY);
 export const persistenceEnabled = Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY);
+export const googleEnabled = persistenceEnabled && env.AUTH_GOOGLE === "1";
+export const studentAccounts = persistenceEnabled && env.STUDENT_ACCOUNTS === "1";
