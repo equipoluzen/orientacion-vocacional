@@ -10,7 +10,7 @@ Actualizado el 14/12/2026: hito 8 y preparación del piloto implementados (ver `
 |---|---|---|
 | 1 | Arquitectura y estructura técnica | ✅ Hecho. Next.js 16 + TS, dominio puro testeado, Supabase con RLS (migraciones 0001–0002 probadas contra Postgres). |
 | 2 | Sistema de diseño y experiencia visual | ✅ Base hecha (tokens, horizonte, vidrio, tipografía). Pendiente: fotografía cinematográfica propia. |
-| 3 | Metodología exploratoria del test | ✅ v0.3.0: conversación en vez de cuestionario (devolución del psicólogo, D28). **Siguiente:** correr 10–15 evaluaciones internas con clave real y ajustar prompts. |
+| 3 | Metodología exploratoria del test | ✅ v0.4.0: conversación en vez de cuestionario, también sin IA, y el campo educativo como tema (devolución del psicólogo, D28 y D32). **Siguiente:** correr 10–15 evaluaciones internas con clave real y ajustar prompts. |
 | 4 | Motor de preguntas adaptativas | ✅ Reglas + planificador con IA (elige del banco o genera), pasatiempo vs. vocación, tensiones. |
 | 5 | Catálogo académico verificado | ✅ Primera tanda completa: las 11 instituciones (498 ofertas, 311 carreras). Título y duración cargados en 162 ofertas de las carreras más frecuentes (algunas marcadas *a confirmar*). **Siguiente:** revisar las *a confirmar*, ingreso y sedes; segunda tanda de instituciones. |
 | 6 | Motor de recomendaciones | ✅ IA sobre catálogo verificado, con respaldo por reglas. **Siguiente:** compatibilidad práctica completa cuando haya sedes y modalidad por carrera. |

@@ -48,8 +48,8 @@ export function SceneCards() {
     <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 [scrollbar-width:none]">
       <Scene
         title={["No es un cuestionario,", "es una charla"]}
-        caption="Preguntas que cambian con vos"
-        body="Lo que respondés define qué te preguntamos después. Dos personas nunca hacen el mismo recorrido."
+        caption="Con tus palabras"
+        body="Podés contar las cosas como te salgan, saltear lo que no te dice nada y volver cuando quieras."
         background="radial-gradient(70% 55% at 70% 30%, color-mix(in srgb, var(--color-sky) 55%, transparent), transparent 70%), radial-gradient(60% 40% at 20% 80%, color-mix(in srgb, var(--color-lilac) 25%, transparent), transparent 70%), linear-gradient(170deg, var(--color-bluegrey), var(--color-petrol) 55%, var(--color-graphite))"
       >
         <div
@@ -57,7 +57,7 @@ export function SceneCards() {
           className="absolute right-[-8%] top-[22%] h-[46%] w-[55%] rounded-full opacity-70"
           style={{ background: "linear-gradient(100deg, transparent, rgb(232 238 240 / .5), transparent)", filter: "blur(22px)", transform: "rotate(-18deg)" }}
         />
-        <Chip sub="Elegí hasta 3">¿Qué podrías hacer durante horas sin darte cuenta?</Chip>
+        <Chip sub="Completá la frase">Últimamente me engancho mucho con…</Chip>
         <div className="ml-auto w-[78%]">
           <div className="glass rounded-[16px] px-4 py-3">
             <p className="voice text-[19px]">Editar videos con mis amigos, y que quede perfecto.</p>
@@ -67,7 +67,7 @@ export function SceneCards() {
 
       <Scene
         title={["Las contradicciones", "también dicen algo"]}
-        caption="Detectamos patrones"
+        caption="Nadie es una sola cosa"
         body="Si a veces elegís crear y otras ordenar, no es un error: es una pista para seguir explorando."
         background="radial-gradient(55% 45% at 50% 55%, color-mix(in srgb, var(--color-mint) 35%, transparent), transparent 70%), linear-gradient(180deg, var(--color-petrol), var(--color-graphite))"
       >
@@ -78,7 +78,7 @@ export function SceneCards() {
         </svg>
         <div className="relative w-[80%]"><Chip>Elegís crear en casi todo</Chip></div>
         <div className="relative ml-auto w-[78%]"><Chip>Pero ordenar también aparece</Chip></div>
-        <div className="relative w-[70%]"><Chip sub="Te vamos a preguntar más">¿Inventar o mejorar?</Chip></div>
+        <div className="relative w-[70%]"><Chip sub="Para pensar">¿De qué depende para vos?</Chip></div>
       </Scene>
 
       <Scene

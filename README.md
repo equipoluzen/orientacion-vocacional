@@ -1,6 +1,8 @@
-# PROJECT · Plataforma de orientación vocacional
+# Luzen · Plataforma de orientación vocacional
 
-Nombre provisorio. Exploración y orientación vocacional **asistida por IA** para jóvenes de 15 a 18 años de CABA y GBA. No es un test psicométrico validado, ni un diagnóstico, ni reemplaza una orientación profesional.
+Contacto del equipo: equipo.luzen@gmail.com
+
+Exploración y orientación vocacional **asistida por IA** para jóvenes de 15 a 18 años de CABA y GBA. No es un test psicométrico validado, ni un diagnóstico, ni reemplaza una orientación profesional.
 
 ## Correr en local
 
@@ -45,7 +47,7 @@ npx tsx scripts/top-careers.ts   # carreras que más aparecen en recorridos simu
 
 ## Demo pública (GitHub Pages)
 
-https://santi-br.github.io/orientacion-vocacional/
+https://equipoluzen.github.io/orientacion-vocacional/
 
 Versión estática: el motor de reglas corre en el navegador, **sin IA** y sin servidor. Para actualizarla:
 

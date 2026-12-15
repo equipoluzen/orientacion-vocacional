@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Horizon } from "@/components/ui/horizon";
 import { Wordmark } from "@/components/ui/wordmark";
+import { EDUCATION_QUESTION, EducationMap } from "@/components/education-map";
 import { AFFINITY, type ProfileTheme, type Recommendation, type Report } from "@/domain/report/types";
 import { ThemePicker } from "@/features/theme/theme-picker";
 
@@ -161,6 +162,17 @@ export function ReportDocument({
             </ol>
           </section>
         )}
+
+        {/* ─────────── El mapa (v0.4): abrir el campo educativo, más allá de estas carreras ─────────── */}
+        <section className="print-break mt-20">
+          <h2 className="display text-[28px] sm:text-[36px]">El mapa es más grande</h2>
+          <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[var(--text-muted)]">
+            Estas puertas salen de lo que contaste hoy, pero no son las únicas. Algunas cosas para tener en cuenta mientras
+            lo pensás:
+          </p>
+          <EducationMap className="mt-6" />
+          <p className="voice mt-6 max-w-[40ch] text-[22px] leading-[1.35] sm:text-[24px]">{EDUCATION_QUESTION}</p>
+        </section>
 
         <section className="mt-20 grid gap-4 sm:grid-cols-2">
           <div className="print-break rounded-[var(--radius-card)] border border-white/12 p-6">

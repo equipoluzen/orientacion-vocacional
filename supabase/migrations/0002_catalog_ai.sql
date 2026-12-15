@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- PROJECT · 0002 — Catálogo normalizado + trazabilidad de IA + borrado de datos
+-- Luzen · 0002 — Catálogo normalizado + trazabilidad de IA + borrado de datos
 -- ════════════════════════════════════════════════════════════════════
 
 -- ─────────────── Unidades académicas (no confundir con institución ni sede) ───────────────

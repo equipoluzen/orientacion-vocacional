@@ -156,3 +156,31 @@ describe("conversación en vez de cuestionario (v0.3)", () => {
     expect(report.questions!.every((q) => q.endsWith("?"))).toBe(true);
   });
 });
+
+describe("sin IA, con palabras propias (v0.4)", () => {
+  const opts = { allowOpen: true, canGenerate: false, requireOpen: false };
+
+  it("arranca con el relato libre y termina aunque no escriba nada", () => {
+    const first = nextStep([], base, opts).step;
+    expect(first.type === "item" && first.item.id).toBe("op-relato");
+
+    const responses: ResponseRecord[] = [];
+    for (let guard = 0; guard < 80; guard++) {
+      const { step } = nextStep(responses, base, opts);
+      if (step.type === "done") break;
+      if (step.type === "plan") throw new Error("plan sin IA");
+      // Contesta las abiertas con texto; en el resto elige la primera opción o el medio de la escala.
+      const it = step.item;
+      const answer: Answer =
+        it.format === "open" ? { kind: "text", text: "Me gusta editar videos con mis amigos y que quede perfecto" }
+        : "options" in it ? { kind: "choice", optionIds: [it.options[0].id] }
+        : { kind: "scale", value: it.format === "likert" ? 3 : 0 };
+      responses.push({ itemId: it.id, itemVersion: it.version, answer });
+    }
+    expect(responses.length).toBeLessThanOrEqual(LIMITS.max);
+    expect(nextStep(responses, base, opts).step.type).toBe("done");
+    // Las frases escritas vuelven textuales en el informe por reglas.
+    const report = buildReport(responses, base);
+    expect(report.echoes?.length).toBeGreaterThan(0);
+  });
+});

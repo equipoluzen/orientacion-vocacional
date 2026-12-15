@@ -10,7 +10,7 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 export const DEFAULT_THEME: ThemeId = "atardecer";
-export const THEME_KEY = "ovo-tema";
+export const THEME_KEY = "luzen-tema";
 
 export function isTheme(v: unknown): v is ThemeId {
   return THEMES.some((t) => t.id === v);

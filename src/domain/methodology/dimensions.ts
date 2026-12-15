@@ -9,7 +9,7 @@
  * Las facetas NO son etiquetas: una persona puede puntuar alto en muchas.
  */
 
-export const METHODOLOGY_VERSION = "0.3.0";
+export const METHODOLOGY_VERSION = "0.4.0";
 
 export const DIMENSIONS = [
   { id: "intereses", label: "Intereses", short: "Qué te atrae" },

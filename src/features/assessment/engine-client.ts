@@ -12,6 +12,7 @@ import { nextStep } from "@/domain/methodology/engine";
 import { overallCoverage } from "@/domain/methodology/profile";
 import type { Item, Onboarding, ResponseRecord } from "@/domain/methodology/types";
 import { buildReport } from "@/domain/report/build-report";
+import { wellbeingHint } from "@/domain/wellbeing";
 import { loadSession } from "./session";
 import type { AITrace, Report } from "@/domain/report/types";
 
@@ -45,7 +46,12 @@ export async function requestNext(state: State): Promise<NextResult> {
     if (!res.ok) throw new Error(String(res.status));
     return res.json();
   }
-  const { step, profile } = nextStep(state.responses, state.onboarding, { allowOpen: false, canGenerate: false });
+  const { step, profile } = nextStep(state.responses, state.onboarding, {
+    // v0.4: también sin IA se puede escribir con palabras propias; queda en el informe, no sale del dispositivo.
+    allowOpen: true,
+    canGenerate: false,
+    requireOpen: false,
+  });
   return {
     responses: state.responses,
     step: step.type === "item" ? { type: "item", item: step.item, reason: step.reason } : { type: "done" },
@@ -53,7 +59,10 @@ export async function requestNext(state: State): Promise<NextResult> {
       overall: overallCoverage(profile),
       dimensions: DIMENSIONS.map((d) => ({ id: d.id, label: d.short, ratio: profile.coverage[d.id].ratio })),
     },
-    wellbeing: false,
+    wellbeing: (() => {
+      const last = state.responses.at(-1);
+      return last?.answer.kind === "text" && wellbeingHint(last.answer.text);
+    })(),
     aiActive: false,
     trace: [],
   };

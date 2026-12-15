@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- PROJECT · 0003 — Cuentas (hito 8) + instrumentación del piloto
+-- Luzen · 0003 — Cuentas (hito 8) + instrumentación del piloto
 --   · Informe guardado tal como se mostró (snapshot), para no volver a llamar a la IA.
 --   · Favoritos por carrera del catálogo (career_key, el id estable del JSON).
 --   · Baja completa de la cuenta (auth.users) sin service_role en la app.

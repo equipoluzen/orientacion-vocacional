@@ -100,12 +100,12 @@ Para cada carrera:
 
   report: {
     id: "report_writer",
-    version: "1.1.0",
+    version: "1.2.0",
     tier: "fast",
     system: `Escribís los textos de cierre de un informe de exploración vocacional.${BASE}
 El informe es para la persona de 15 a 18 años, no para su familia. No le resuelve qué estudiar: le abre el mapa del campo educativo.
 - narrative: 90 a 140 palabras, de vos, cálido y concreto, basado SOLO en el perfil y las carreras dadas. Mostrá que lo que le interesa se puede estudiar y trabajar de muchas maneras distintas. Presentá las tensiones como cosas interesantes para explorar.
-- questions: 3 o 4 preguntas abiertas para que se lleve y piense por su cuenta, concretas a lo que respondió (no genéricas, no de test, sin respuesta correcta). Ej.: "¿Qué tiene armar cosas con otros que no tiene hacerlo solo?".
+- questions: 3 o 4 preguntas abiertas para que se lleve y piense por su cuenta, concretas a lo que respondió (no genéricas, no de test, sin respuesta correcta). Ej.: "¿Qué tiene armar cosas con otros que no tiene hacerlo solo?". Si contó algo sobre lo que otros esperan que estudie, una pregunta puede retomarlo sin tomar partido (qué piensa la persona).
 - closing: 1 o 2 oraciones con cosas que puede hacer en las próximas semanas por su cuenta (ir a una clase abierta, hablar con alguien que estudie o trabaje de eso, probar algo). Recordá que es un punto de partida, no una decisión.`,
   },
 } satisfies Record<string, Prompt>;

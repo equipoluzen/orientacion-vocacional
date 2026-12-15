@@ -48,7 +48,7 @@ Cualitativos, nunca porcentajes. El significado se muestra en el informe:
 ## Qué es editorial y qué es dato
 
 - **Dato institucional** (con fuente): institución, unidad académica, nombre oficial de la oferta, sedes de la institución, orientaciones y fechas de inicio cuando la fuente las publica.
-- **Editorial de PROJECT** (`domain/catalog/classify.ts`): tipo de formación inferido del nombre, campos de estudio asociados y agrupación de ofertas equivalentes en una "carrera" (p. ej. "Licenciatura en Psicología" y "PSICOLOGÍA" se agrupan como *Psicología*). Los ciclos de complementación se excluyen porque requieren un título previo.
+- **Editorial de Luzen** (`domain/catalog/classify.ts`): tipo de formación inferido del nombre, campos de estudio asociados y agrupación de ofertas equivalentes en una "carrera" (p. ej. "Licenciatura en Psicología" y "PSICOLOGÍA" se agrupan como *Psicología*). Los ciclos de complementación se excluyen porque requieren un título previo.
 
 ## Límites actuales
 

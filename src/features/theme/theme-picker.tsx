@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULT_THEME, THEME_KEY, THEMES, isTheme, type ThemeId } from "./themes";
 
-const EVENT = "ovo-tema";
+const EVENT = "luzen-tema";
 
 function current(): ThemeId {
   const t = document.documentElement.dataset.theme;

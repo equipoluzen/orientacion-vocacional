@@ -3,24 +3,13 @@ import { Horizon } from "@/components/ui/horizon";
 import { LinkButton } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 import { SceneCards } from "@/components/landing/scene-cards";
-import { DIMENSIONS } from "@/domain/methodology/dimensions";
+import { EducationMap } from "@/components/education-map";
 import { ThemePicker } from "@/features/theme/theme-picker";
 
 // Constante de build (no importar STATIC_MODE de un módulo "use client" en un componente de servidor).
 const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 // Mi recorrido solo se muestra con cuentas de estudiantes (no en el piloto por defecto).
 const SHOW_JOURNEY = !STATIC_MODE && process.env.STUDENT_ACCOUNTS === "1" && Boolean(process.env.SUPABASE_URL);
-
-const DIMENSION_COPY: Record<string, string> = {
-  intereses: "Los temas y actividades que te atraen, incluso los que todavía no nombraste.",
-  personalidad: "Si preferís crear, analizar, ayudar u ordenar. Con gente o en tu mundo.",
-  habilidades: "En qué te sentís fuerte hoy. No lo que deberías saber.",
-  motivaciones: "Qué te haría sentir que lo que hacés vale la pena.",
-  valores: "Las causas y principios que te importan.",
-  estilo_vida: "Cómo te imaginás un martes cualquiera dentro de diez años.",
-  academicas: "Si aprendés mejor leyendo o haciendo. Carreras cortas o largas.",
-  contexto: "Dónde vivís, si vas a trabajar, qué tipo de institución buscás. Nunca para descartar.",
-};
 
 const STEPS = [
   { t: "Contanos un poco de vos", d: "Edad aproximada, año del secundario y zona. Sin nombre ni mail." },
@@ -74,7 +63,7 @@ export default function Landing() {
       <section className="relative bg-graphite px-5 py-24 sm:px-8 sm:py-32">
         <div className="mx-auto max-w-6xl">
           <h2 className="display max-w-[18ch] text-[34px] sm:text-[52px]">
-            Un test que te escucha en lugar de clasificarte.
+            Una charla que te escucha en lugar de clasificarte.
           </h2>
           <div className="mt-12 sm:mt-16">
             <SceneCards />
@@ -105,7 +94,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ─────────── Dimensiones ─────────── */}
+      {/* ─────────── El mapa (v0.4): abrir el campo educativo, no clasificar ─────────── */}
       <section className="relative overflow-hidden bg-petrol px-5 py-24 sm:px-8 sm:py-32">
         <div
           aria-hidden
@@ -115,22 +104,14 @@ export default function Landing() {
         <div className="relative mx-auto grid max-w-6xl gap-12 md:grid-cols-[1fr_1.4fr] md:gap-20">
           <div>
             <h2 className="display text-[34px] sm:text-[52px]">
-              Ocho miradas sobre vos.
-              <span className="block text-white/55">Ninguna etiqueta.</span>
+              El mapa es más grande
+              <span className="block text-white/55">que una lista de carreras.</span>
             </h2>
             <p className="mt-5 max-w-[38ch] text-[16px] leading-relaxed text-[var(--text-muted)]">
-              Podés tener muchos intereses a la vez. El sistema busca equilibrio entre estas miradas antes de
-              mostrarte resultados.
+              No se trata de encontrar la respuesta correcta, sino de mirar todo lo que hay y pensar qué querés vos.
             </p>
           </div>
-          <dl className="grid gap-x-10 sm:grid-cols-2">
-            {DIMENSIONS.map((d) => (
-              <div key={d.id} className="border-t border-white/12 py-5">
-                <dt className="text-[17px] font-semibold">{d.label}</dt>
-                <dd className="mt-1 text-[14.5px] leading-relaxed text-[var(--text-muted)]">{DIMENSION_COPY[d.id]}</dd>
-              </div>
-            ))}
-          </dl>
+          <EducationMap />
         </div>
       </section>
 
@@ -174,7 +155,10 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <Wordmark className="text-[var(--text-muted)]" />
           <p>Versión de prueba. Exploración vocacional asistida por IA.</p>
-          <Link href="/privacidad" className="hover:text-frost">Cómo cuidamos tus datos</Link>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/privacidad" className="hover:text-frost">Cómo cuidamos tus datos</Link>
+            <a href="mailto:equipo.luzen@gmail.com" className="hover:text-frost">equipo.luzen@gmail.com</a>
+          </div>
         </div>
       </footer>
     </main>

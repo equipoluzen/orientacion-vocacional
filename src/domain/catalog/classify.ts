@@ -1,7 +1,7 @@
 /**
  * Clasificación EDITORIAL de ofertas del catálogo.
  *
- * Nada de lo que hay acá es un dato institucional: es cómo PROJECT agrupa las
+ * Nada de lo que hay acá es un dato institucional: es cómo Luzen agrupa las
  * ofertas oficiales para poder razonar sobre ellas. Se deriva únicamente del
  * nombre oficial de la oferta.
  *  - level: tipo de formación inferido del nombre (licenciatura, profesorado…).

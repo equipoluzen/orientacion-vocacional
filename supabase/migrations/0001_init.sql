@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
--- PROJECT · Migración inicial
+-- Luzen · Migración inicial
 -- Principios:
 --   · Minimización de datos: sin nombre, sin DNI, sin fecha de nacimiento,
 --     sin ubicación exacta. Edad por rango y zona aproximada.

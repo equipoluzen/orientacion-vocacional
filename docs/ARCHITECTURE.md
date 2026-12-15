@@ -1,6 +1,6 @@
-# PROJECT — Arquitectura del producto
+# Luzen — Arquitectura del producto
 
-> Nombre provisorio. Estado: MVP v0.1 (validación con 20–30 estudiantes de CABA y GBA).
+> Estado: MVP v0.1 (validación con 20–30 estudiantes de CABA y GBA).
 
 ## 1. Qué estamos construyendo
 

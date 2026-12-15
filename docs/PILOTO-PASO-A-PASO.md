@@ -26,10 +26,7 @@ Regla de oro: **las claves no se mandan por chat ni por mail**, ni a mí. Se cop
 
 1. Entrar a supabase.com, crear cuenta y un proyecto nuevo. Región: **São Paulo**. Anotar la contraseña de la base en un lugar seguro (no se usa en la app).
 2. Menú **Database → Extensions**: buscar `pg_cron` y activarlo. (Sirve para borrar datos viejos solos.)
-3. Menú **SQL Editor**: abrir los tres archivos de la carpeta `supabase/migrations` del proyecto, **en este orden**, y para cada uno: copiar todo el texto, pegarlo en el editor y tocar **Run**. Tiene que decir *Success*.
-   1. `0001_init.sql`
-   2. `0002_catalog_ai.sql`
-   3. `0003_accounts_pilot.sql`
+3. Menú **SQL Editor**: abrir el archivo `supabase/piloto-todo-en-uno.sql` del proyecto, copiar **todo** el texto, pegarlo en el editor y tocar **Run**. Tiene que decir *Success*. (Es la base completa en un solo paso: junta las migraciones 0001, 0002 y 0003.)
 
    (El archivo `supabase/seed/catalog.sql` no hace falta para el piloto.)
 4. Menú **Authentication → URL Configuration**: en *Site URL* poner el link de Vercel (lo tenés al terminar el paso 3; podés volver acá después). En *Redirect URLs* agregar ese mismo link terminado en `/auth/callback`.
@@ -51,7 +48,7 @@ Regla de oro: **las claves no se mandan por chat ni por mail**, ni a mí. Se cop
 | `SUPABASE_ANON_KEY` | la clave *anon public* de Supabase |
 | `AI_API_KEY` | la API key de Groq |
 | `PILOT_CODES` | una clave por grupo, así: `colegio-a-5to:faro23,colegio-b-4to:luna58` (lo de la izquierda es el nombre del grupo, lo de la derecha la clave que se dicta en clase) |
-| `SITE_URL` | el link que te da Vercel, por ejemplo `https://ovo-piloto.vercel.app` |
+| `SITE_URL` | el link que te da Vercel, por ejemplo `https://luzen-piloto.vercel.app` |
 | `STUDENT_ACCOUNTS` | `0` |
 
 3. Tocar **Deploy**. Al terminar, Vercel muestra el link. Si `SITE_URL` no coincidía, corregirla y volver a publicar (*Deployments → Redeploy*). Completar también el paso 1.4 de Supabase con ese link.

@@ -1,8 +1,20 @@
-# Metodología del test — v0.3.0
+# Metodología del test — v0.4.0
 
 > Herramienta de **exploración y orientación vocacional asistida por IA**. No es un test psicométrico validado, ni un diagnóstico psicológico, ni reemplaza una orientación profesional. Así se presenta en la landing, el onboarding y el informe.
 >
 > Decisión del 10/11/2026: la metodología inicial se desarrolla con IA, sin especialistas externos. Incorporar más adelante a un psicólogo especializado en orientación vocacional queda como posibilidad, no como requisito del MVP.
+
+## v0.4 · Lo que faltaba de la devolución (15/12/2026)
+
+Revisando v0.3 contra los cuatro puntos del psicólogo, quedaban tres huecos. Lo que cambió:
+
+| Hueco | Ahora |
+|---|---|
+| **Sin IA** (demo pública y quien no activa la IA) seguía siendo solo opciones para marcar: un cuestionario con ramas. | Las abiertas y las frases para completar aparecen también sin IA, empezando por el relato libre. Sin IA no suman señales (no hay quien las interprete), pero vuelven textuales en "Con tus palabras". Solo con IA son obligatorias (`requireOpen`). En la demo estática el texto no sale del dispositivo. |
+| La portada explicaba la mecánica ("lo que respondés define qué te preguntamos después", "Ocho miradas sobre vos" con las dimensiones). | Sin dimensiones a la vista. Las tarjetas hablan de contar con palabras propias y de que nadie es una sola cosa. |
+| Nada abría el **campo educativo**: todo terminaba en carreras. | Bloque "El mapa es más grande" en la portada y al final del informe: más caminos que la universidad, elegir no es para siempre, se puede probar antes, lo propio cuenta tanto como lo que se espera (`components/education-map.tsx`). Dos frases nuevas: "Lo que otros esperan que estudie es… y lo que yo pienso es…" y "Si pudiera estudiar algo solo por curiosidad… sería…". El motor prefiere frases para completar antes que preguntas abiertas largas. Prompt del informe 1.2.0: si la persona habló de lo que otros esperan, una pregunta lo retoma sin tomar partido. |
+
+Seguridad: como ahora se puede escribir sin IA, se sumó una red por palabras clave (`domain/wellbeing.ts`) que muestra las líneas de ayuda si un texto sugiere malestar serio. Con IA se suma a la marca de la IA, no la reemplaza.
 
 ## v0.3 · Conversación en vez de cuestionario (14/12/2026)
 

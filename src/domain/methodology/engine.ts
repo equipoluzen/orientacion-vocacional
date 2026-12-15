@@ -20,7 +20,12 @@ import type { Item, Onboarding, Requirement, ResponseRecord } from "./types";
 // requiredOpen 3 (v0.3): con IA, al menos tres momentos para decir las cosas con palabras propias.
 export const LIMITS = { min: 18, max: 40, maxGenerated: 6, requiredOpen: 3, hobbyProbes: 2 };
 
-export type EngineOptions = { allowOpen: boolean; canGenerate: boolean };
+/**
+ * allowOpen: se pueden mostrar preguntas abiertas y frases para completar.
+ * requireOpen: hay que contestar al menos LIMITS.requiredOpen antes de terminar (solo con IA,
+ * que es la que las interpreta). Por defecto, igual a allowOpen.
+ */
+export type EngineOptions = { allowOpen: boolean; canGenerate: boolean; requireOpen?: boolean };
 
 export type Candidate = { item: Item; score: number; reason: string };
 
@@ -86,7 +91,7 @@ export function nextStep(
   const gaps = (Object.entries(profile.coverage) as [DimensionId, { ratio: number }][])
     .filter(([, c]) => c.ratio < 1)
     .map(([d]) => d);
-  const openMet = !opts.allowOpen || openAnswered >= LIMITS.requiredOpen;
+  const openMet = !(opts.requireOpen ?? opts.allowOpen) || openAnswered >= LIMITS.requiredOpen;
 
   // 2 · ¿Información suficiente y equilibrada?
   if (
@@ -125,6 +130,7 @@ export function nextStep(
     }
     if (item.format === "open") {
       score += openAnswered < LIMITS.requiredOpen && n >= 6 ? 1.4 : -1;
+      if (item.stem) score += 0.3; // v0.4: frases para completar antes que preguntas largas
       if (lastWasText) score -= 3; // no encadenar abiertas
     }
     if (item.dimension === "contexto") score -= n < 12 ? 2 : 0;

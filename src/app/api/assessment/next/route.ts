@@ -11,6 +11,7 @@ import { aiEnabled } from "@/server/env";
 import { providerLLM } from "@/server/ai/llm";
 import { analyzeOpenAnswer } from "@/server/ai/profile-analyzer";
 import { planNextQuestion } from "@/server/ai/question-planner";
+import { wellbeingHint } from "@/domain/wellbeing";
 
 export const maxDuration = 45;
 
@@ -44,7 +45,11 @@ export async function POST(req: Request) {
     }
   }
 
-  const opts = { allowOpen: useAI, canGenerate: useAI };
+  // Red de seguridad sin IA (y además de la IA): líneas de ayuda si el texto sugiere malestar.
+  if (last?.answer.kind === "text" && wellbeingHint(last.answer.text)) wellbeing = true;
+
+  // v0.4: las abiertas aparecen siempre (sin IA vuelven textuales en el informe); solo con IA son obligatorias.
+  const opts = { allowOpen: true, canGenerate: useAI, requireOpen: useAI };
   const { step, profile } = nextStep(responses, onboarding, opts);
 
   // B · Punto de control: la IA elige o formula la próxima pregunta.

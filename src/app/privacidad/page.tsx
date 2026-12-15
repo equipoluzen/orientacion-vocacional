@@ -32,6 +32,10 @@ export default function Page() {
           <p>Los colores que elijas quedan guardados solo en tu navegador, para que la próxima vez se vea igual. No se envían a ningún lado.</p>
           <p>No usamos cookies de publicidad ni de terceros. Solo usamos las necesarias para que funcione {ACCOUNTS ? "la sesión y el acceso a la prueba" : "el acceso a la prueba"}.</p>
           <p>Esta herramienta no es un diagnóstico psicológico. Los resultados son un punto de partida para explorar.</p>
+          <p>
+            ¿Dudas, o querés que borremos algo? Escribinos a{" "}
+            <a href="mailto:equipo.luzen@gmail.com" className="text-frost underline underline-offset-4">equipo.luzen@gmail.com</a>.
+          </p>
         </div>
       </article>
     </FlowShell>

@@ -77,7 +77,7 @@ export const QUESTION_BANK: Item[] = [
     kind: "opening",
     stem: "Últimamente me engancho mucho con…",
     placeholder: "Una serie, un juego, un tema, algo que hacés con amigos… lo que sea.",
-    helper: "No hay respuestas correctas. Escribí como le contarías a alguien.",
+    helper: "Escribí como le contarías a alguien.",
   }),
   multi("op-horas", "intereses", "¿Qué cosas podrías hacer durante horas sin darte cuenta?", 3, [
     o("a", "Armar o programar algo en la compu", { "int.tecnologia": 1.5, "hab.digital": 1, "mod.crear": 0.5 }),
@@ -350,7 +350,8 @@ export const QUESTION_BANK: Item[] = [
     ],
   },
 
-  // ───────────────────────── Abiertas (requieren consentimiento IA) ─────────────────────────
+  // ───────────────────────── Abiertas ─────────────────────────
+  // v0.4: también sin IA. Sin IA no suman señales, pero vuelven textuales en el informe ("Con tus palabras").
   open("open-orgullo", "intereses", "Contanos algo que hayas hecho (en el cole, en casa o con amigos) que te haya hecho sentir orgullo. ¿Qué parte disfrutaste más?", { placeholder: "Puede ser algo chico. Lo importante es qué disfrutaste." }),
   // v2: sin "ya terminaste de estudiar y te va bien" (encuadre de resultado, más del adulto que de la persona).
   open("open-martes", "estilo_vida", "Pensá en un martes cualquiera dentro de unos años. Uno que te guste.", { version: 2, stem: "Me imagino…", placeholder: "Dónde estás, con quién, qué hacés, cómo te sentís…" }),
@@ -362,6 +363,9 @@ export const QUESTION_BANK: Item[] = [
   open("frase-admiro", "motivaciones", "Completá la frase como te salga.", { stem: "Alguien que admiro es… porque…", placeholder: "Puede ser alguien conocido, de tu familia, de internet…" }),
   open("frase-horas", "intereses", "Completá la frase como te salga.", { stem: "Podría pasarme horas hablando de…", placeholder: "Aunque a los demás les parezca raro." }),
   open("frase-sale", "habilidades", "Completá la frase como te salga.", { stem: "Algo que me sale bien y casi nadie sabe es…", placeholder: "Puede ser algo chico o que no tenga que ver con el colegio." }),
+  // v0.4: pensar el campo educativo desde la persona, no desde lo que se espera de ella.
+  open("frase-esperan", "motivaciones", "Completá la frase como te salga.", { stem: "Lo que otros esperan que estudie es… y lo que yo pienso es…", placeholder: "Si nadie espera nada en particular, también vale contarlo." }),
+  open("frase-curiosidad", "academicas", "Completá la frase como te salga.", { stem: "Si pudiera estudiar algo solo por curiosidad, sin que cuente para nada, sería…", placeholder: "Aunque no sea una carrera, aunque no exista." }),
   open("frase-cambiaria", "academicas", "Completá la frase como te salga.", { stem: "Si pudiera cambiar algo de cómo se aprende en el colegio…", placeholder: "Lo que te aburre, lo que te gustaría probar…" }),
 ];
 

@@ -5,9 +5,9 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { THEME_BOOT_SCRIPT } from "@/features/theme/themes";
 
-// "PROJECT" es un nombre provisorio. No definir marca hasta tener el nombre real.
+// Luzen: nombre de la plataforma (contacto: equipo.luzen@gmail.com).
 export const metadata: Metadata = {
-  title: { default: "PROJECT · Exploración vocacional", template: "%s · PROJECT" },
+  title: { default: "Luzen · Exploración vocacional", template: "%s · Luzen" },
   description:
     "Una exploración vocacional que se adapta a vos y te explica por qué te muestra cada carrera.",
   robots: { index: false }, // MVP privado hasta la validación con estudiantes

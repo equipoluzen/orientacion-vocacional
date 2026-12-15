@@ -55,8 +55,9 @@ export default function Page() {
             salud mental, 24 h; 135 en CABA y GBA). Puede retirarse de la prueba en cualquier momento, sin dar explicaciones.
           </Section>
           <p className="text-[14px] text-[var(--text-faint)]">
-            Para consultas o para pedir el borrado de datos, escribí al equipo organizador por el canal que te indicó la
-            escuela o el grupo.
+            Para consultas o para pedir el borrado de datos, escribinos a{" "}
+            <a href="mailto:equipo.luzen@gmail.com" className="text-frost underline underline-offset-4">equipo.luzen@gmail.com</a>{" "}
+            o usá el canal que te indicó la escuela o el grupo.
           </p>
         </div>
       </article>
