@@ -16,9 +16,9 @@ Decisión del 10/11/2026: **no pagar por la IA**. OpenAI no tiene plan gratis (l
 
 | Tarea | Modelo | Por qué |
 |---|---|---|
-| A.2 perfil exploratorio · C recomendaciones | `openai/gpt-oss-120b` (esfuerzo `medium`) | El más capaz del plan gratis con salida estricta |
+| A.2 perfil exploratorio · C recomendaciones | `openai/gpt-oss-120b` (esfuerzo `low`) | El más capaz del plan gratis con salida estricta |
 | A.1 respuestas abiertas · D textos del informe | `openai/gpt-oss-20b` (esfuerzo `low`) | Rápido, tareas acotadas |
-| B preguntas adaptativas | `qwen/qwen3.8-27b` (esfuerzo `low`) | Usa una cuota distinta; es la tarea que más se repite |
+| B preguntas adaptativas | `qwen/qwen3.8-27b` (sin razonamiento, `none`) | Usa una cuota distinta; es la tarea que más se repite |
 
 **Cuota gratuita** (tabla de [rate limits](https://console.groq.com/docs/rate-limits), por modelo): 30 pedidos/min, 1.000 pedidos/día, 8.000 tokens/min y 200.000 tokens/día. Groq aclara que los valores exactos de cada cuenta se ven en *Settings → Limits*.
 
@@ -26,7 +26,7 @@ Cómo se cuida la cuota:
 - Las tareas se reparten entre tres modelos, cada uno con su propia cuota.
 - El planificador consulta a la IA cada 4 respuestas o después de una abierta, con un máximo de 6 preguntas generadas, y recibe solo 10 candidatas y las últimas preguntas.
 - El motor de recomendaciones recibe 30 carreras candidatas (junto con el perfil tiene que entrar en los 8000 tokens por minuto de gpt-oss-120b).
-- El planificador pide como máximo 900 tokens de salida: qwen3.8-27b admite 1000 por minuto en el plan gratis y rechaza pedidos que puedan pasarse.
+- Cada tarea fija su tope de salida (Groq corta en 1024 si no se indica): planificador 900 y sin razonar (qwen3.8-27b admite 1000 tokens de salida por minuto), textos 2048, perfil y recomendaciones 3500 con esfuerzo `low`.
 - Ante un 429 se espera lo que diga Groq más 1 s (entre 2 y 20 s) y se reintenta hasta 3 veces; un pedido más grande que el límite no se reintenta.
 
 - Si la cuota del día se agota, el test y el informe siguen funcionando con reglas y el informe lo indica.

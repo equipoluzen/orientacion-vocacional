@@ -27,7 +27,7 @@ const schema = z.object({
   AI_MODEL_REASONING: z.string().min(1).optional(),
   AI_MODEL_FAST: z.string().min(1).optional(),
   AI_MODEL_PLANNER: z.string().min(1).optional(),
-  AI_EFFORT_REASONING: effort.default("medium"),
+  AI_EFFORT_REASONING: effort.default("low"), // "medium" no entra en los topes del plan gratis de Groq
   AI_EFFORT_FAST: effort.default("low"),
   AI_BASE_URL: z.string().url().optional(), // para pruebas o un endpoint compatible
   SUPABASE_URL: z.string().url().optional(),

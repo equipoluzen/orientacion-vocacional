@@ -41,10 +41,13 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const ATTEMPTS = 3;
 /**
- * Tope de salida del planificador. En el plan gratis de Groq, qwen3.8-27b admite
- * 1000 tokens de salida por minuto y rechaza cualquier pedido que pueda pasarse.
+ * Tope de salida por tarea. Groq corta en 1024 tokens si no se indica nada, y eso
+ * dejaba incompleta la elección de carreras. A la vez, el tope cuenta para el límite
+ * por minuto del plan gratis: qwen3.8-27b admite 1000 tokens de salida por minuto
+ * (por eso el planificador responde sin razonar) y gpt-oss-120b, 8000 tokens por
+ * minuto entre entrada y salida.
  */
-const PLANNER_MAX_TOKENS = 900;
+const MAX_TOKENS: Record<Tier, number> = { planner: 900, fast: 2048, reasoning: 3500 };
 
 /** Cuánto esperar ante un 429: lo que indique Groq (encabezado o mensaje) más un margen, entre 2 y 20 s. */
 export function retryDelayMs(retryAfterHeader: string | null | undefined, message: string): number {
@@ -75,7 +78,9 @@ export const providerLLM: LLM = {
         const res = await client.chat.completions.create(
           {
             model,
-            reasoning_effort: effort,
+            // qwen admite "none": responde sin razonar y así entra en su tope de salida.
+            reasoning_effort: prompt.tier === "planner" && env.AI_PROVIDER === "groq" ? "none" : effort,
+            max_completion_tokens: MAX_TOKENS[prompt.tier],
             messages: [
               { role: "system", content: prompt.system },
               { role: "user", content: input },
@@ -86,7 +91,6 @@ export const providerLLM: LLM = {
             },
             // Groq: no incluir el razonamiento en la respuesta (menos tokens).
             ...(env.AI_PROVIDER === "groq" ? { include_reasoning: false } : {}),
-            ...(prompt.tier === "planner" ? { max_completion_tokens: PLANNER_MAX_TOKENS } : {}),
           } as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming,
           { timeout: opts.timeoutMs ?? 45_000 },
         );
