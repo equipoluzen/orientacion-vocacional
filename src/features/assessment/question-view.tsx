@@ -14,7 +14,8 @@ type Props = { item: Item; busy: boolean; onAnswer: (a: Answer) => void; ownWord
  * la opción de contestar cualquier cosa con palabras propias.
  */
 export function QuestionView({ item, busy, onAnswer, ownWords = false }: Props) {
-  // Las afirmaciones en primera persona son la voz del estudiante → serif itálica.
+  // Las afirmaciones en primera persona son la voz del estudiante (entre comillas).
+  // Preguntas, frases y cuadros de texto van en la letra común: la serif itálica no se leía bien en el celu.
   const isStatement = item.format === "likert";
   const isSentence = item.format === "open" && Boolean(item.stem);
   const canSayIt = ownWords && item.format !== "open" && item.format !== "context";
@@ -26,7 +27,7 @@ export function QuestionView({ item, busy, onAnswer, ownWords = false }: Props) 
       {isStatement ? (
         <>
           <p className="mb-3 text-[14px] text-[var(--text-muted)]">¿Te pasa?</p>
-          <h1 className="voice text-[32px] sm:text-[44px]">“{item.prompt}”</h1>
+          <h1 className="display text-[26px] leading-tight sm:text-[38px]">“{item.prompt}”</h1>
         </>
       ) : isSentence ? (
         <p className="text-[16px] text-[var(--text-muted)]">{item.prompt}</p>
@@ -69,7 +70,7 @@ function OwnWords({ busy, onAnswer, onCancel }: { busy: boolean; onAnswer: (a: A
         placeholder="Contalo como te salga…"
         rows={4}
         aria-label="Tu respuesta con tus palabras"
-        className="glass voice w-full resize-none rounded-[var(--radius-panel)] p-5 text-[22px] text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+        className="glass w-full resize-none rounded-[var(--radius-panel)] p-5 text-[18px] leading-relaxed text-white placeholder:text-white/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky"
       />
       <div className="mt-4 flex items-center justify-between gap-4">
         <Button variant="ghost" className="px-0" disabled={busy} onClick={onCancel}>
@@ -205,14 +206,14 @@ function Body({ item, busy, onAnswer }: Props) {
     case "open":
       return (
         <div>
-          {item.stem && <p className="voice mb-4 text-[30px] leading-tight sm:text-[40px]">{item.stem}</p>}
+          {item.stem && <p className="display mb-4 text-[26px] leading-tight sm:text-[36px]">{item.stem}</p>}
           <textarea
             aria-label={item.stem ?? item.prompt}
             value={text}
             onChange={(e) => setText(e.target.value.slice(0, 800))}
             placeholder={item.placeholder ?? "Escribí con tus palabras…"}
             rows={5}
-            className="glass voice w-full resize-none rounded-[var(--radius-panel)] p-5 text-[22px] text-white placeholder:text-white/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky"
+            className="glass w-full resize-none rounded-[var(--radius-panel)] p-5 text-[18px] leading-relaxed text-white placeholder:text-white/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky"
           />
           <div className="mt-4 flex items-center justify-between">
             <span className="text-[13px] text-[var(--text-faint)]">{text.length}/800</span>

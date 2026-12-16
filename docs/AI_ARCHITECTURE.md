@@ -25,8 +25,10 @@ Decisión del 10/11/2026: **no pagar por la IA**. OpenAI no tiene plan gratis (l
 Cómo se cuida la cuota:
 - Las tareas se reparten entre tres modelos, cada uno con su propia cuota.
 - El planificador consulta a la IA cada 4 respuestas o después de una abierta, con un máximo de 6 preguntas generadas, y recibe solo 10 candidatas y las últimas preguntas.
-- El motor de recomendaciones recibe 40 carreras candidatas.
-- Ante un límite por minuto (HTTP 429), espera lo que indique Groq (máximo 20 s) y reintenta una vez.
+- El motor de recomendaciones recibe 30 carreras candidatas (junto con el perfil tiene que entrar en los 8000 tokens por minuto de gpt-oss-120b).
+- El planificador pide como máximo 900 tokens de salida: qwen3.8-27b admite 1000 por minuto en el plan gratis y rechaza pedidos que puedan pasarse.
+- Ante un 429 se espera lo que diga Groq más 1 s (entre 2 y 20 s) y se reintenta hasta 3 veces; un pedido más grande que el límite no se reintenta.
+
 - Si la cuota del día se agota, el test y el informe siguen funcionando con reglas y el informe lo indica.
 
 Estimación (a medir con la cuenta real): **unas 15–25 evaluaciones completas por día** sin costo. Alcanza para pruebas con 20–30 estudiantes organizadas en tandas.

@@ -11,12 +11,12 @@ export const OnboardingSchema = z.object({
   edad: z.enum(["15", "16", "17", "18", "otra"]),
   anio: z.enum(["3", "4", "5", "6", "egresado", "otro"]),
   zona: z.enum(["caba", "gba_norte", "gba_oeste", "gba_sur", "otra"]),
-  areasConocidas: z.array(z.enum(INTEREST_FACETS as [FacetKey, ...FacetKey[]])).max(4),
+  areasConocidas: z.array(z.enum(INTEREST_FACETS as [FacetKey, ...FacetKey[]])).max(5),
   aceptaIA: z.boolean(),
 });
 
 const AnswerSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("choice"), optionIds: z.array(z.string().max(20)).min(1).max(4) }),
+  z.object({ kind: z.literal("choice"), optionIds: z.array(z.string().max(20)).min(1).max(5) }),
   z.object({ kind: z.literal("scale"), value: z.number().int().min(-2).max(5) }),
   z.object({ kind: z.literal("text"), text: z.string().trim().min(1).max(800) }),
   z.object({ kind: z.literal("skip") }),

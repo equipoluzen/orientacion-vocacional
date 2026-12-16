@@ -1,4 +1,4 @@
--- Luzen · base de datos completa para el piloto (migraciones 0001 a 0004).
+-- Luzen · base de datos completa para el piloto (migraciones 0001 a 0005).
 -- Pegar TODO en Supabase > SQL Editor y tocar Run. Generado desde supabase/migrations/.
 
 
@@ -608,4 +608,12 @@ on conflict do nothing;
 -- Las evaluaciones guardan su versión de metodología con clave foránea: sin esta fila, guardar falla.
 insert into public.methodology_versions (version, status, notes)
 values ('0.4.0', 'aprobada', 'Escritura libre también sin IA, portada sin la mecánica a la vista, campo educativo ("El mapa es más grande") y red de seguridad por palabras clave. Sin validación psicométrica.')
+on conflict do nothing;
+
+
+-- ════════ 0005_methodology_0_4_1.sql ════════
+-- Luzen · 0005 — Registro de la metodología 0.4.1 (15/12/2026).
+-- Las evaluaciones guardan su versión de metodología con clave foránea: sin esta fila, guardar falla.
+insert into public.methodology_versions (version, status, notes)
+values ('0.4.1', 'aprobada', 'Seis áreas de interés nuevas para marcar al empezar (inteligencia artificial y datos, videojuegos, música y sonido, deporte, idiomas, turismo y gastronomía), con sus carreras y señales en preguntas existentes. Sin validación psicométrica.')
 on conflict do nothing;

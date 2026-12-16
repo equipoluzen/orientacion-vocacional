@@ -67,3 +67,10 @@
 **D31 · Nombre: Luzen (15/12/2026).** Reemplaza los provisorios PROJECT y OVO en la página, los textos y los documentos. Contacto del equipo: equipo.luzen@gmail.com (pie de la portada, "Tus datos" y la página para adultos). La clave local de la paleta pasa a `luzen-tema`.
 
 **D32 · Metodología 0.4.0 (15/12/2026).** Completa la devolución del psicólogo: escritura libre también sin IA, portada sin la mecánica a la vista, el campo educativo como tema propio ("El mapa es más grande") y red de seguridad por palabras clave. Detalle en `METHODOLOGY.md`.
+
+**D33 · Seis áreas de interés más (metodología 0.4.1, 15/12/2026).** Probando en el celu faltaban opciones en "¿Ya tenés algo en mente?". Se suman: inteligencia artificial y datos, videojuegos y mundos digitales, música y sonido, deporte y actividad física, idiomas y otras culturas, turismo, gastronomía y eventos. Antes estaban escondidas dentro de áreas más grandes (tecnología, arte y diseño, salud). Cada una tiene campos de estudio con carreras reales del catálogo y suma desde preguntas que ya existían (más una opción "Inglés u otros idiomas" en materias). En pantalla se ordenan al lado de sus parientes. Una prueba (`areas.test.ts`) verifica que toda área tenga carreras y que marcar solo una nueva traiga sus carreras entre las primeras. "Deportes electrónicos" deja de contarse como deporte.
+
+**D34 · Letra común en preguntas y cuadros de texto (15/12/2026).** La serif itálica no se leía bien en el celu. Preguntas, frases para completar, afirmaciones entre comillas, cuadros de texto y sus ejemplos pasan a la letra común (Manrope), y el texto de ejemplo gana contraste. También las "Preguntas para llevarte" del informe. La itálica queda solo como acento en títulos de la portada y en la voz del informe.
+
+**D35 · Elegir hasta 5 (16/12/2026).** Al probarlo, 3 o 4 opciones resultaban poco. "¿Ya tenés algo en mente?" y "¿Qué cosas podrías hacer durante horas sin darte cuenta?" admiten hasta 5; el servidor valida hasta 5 áreas y hasta 5 opciones por respuesta. Cada opción elegida suma su evidencia como antes.
+

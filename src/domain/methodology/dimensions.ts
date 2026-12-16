@@ -9,7 +9,7 @@
  * Las facetas NO son etiquetas: una persona puede puntuar alto en muchas.
  */
 
-export const METHODOLOGY_VERSION = "0.4.0";
+export const METHODOLOGY_VERSION = "0.4.1";
 
 export const DIMENSIONS = [
   { id: "intereses", label: "Intereses", short: "Qué te atrae" },
@@ -40,6 +40,13 @@ export const FACETS = {
   "int.educacion": { dimension: "intereses", label: "enseñar y acompañar aprendizajes" },
   "int.ingenieria": { dimension: "intereses", label: "máquinas, construcción y sistemas físicos" },
   "int.leyes_politica": { dimension: "intereses", label: "leyes, política y lo público" },
+  // v0.4.1: áreas que antes quedaban escondidas dentro de otras (prueba en el celu, 15/12/2026).
+  "int.datos_ia": { dimension: "intereses", label: "inteligencia artificial y datos" },
+  "int.videojuegos": { dimension: "intereses", label: "videojuegos y mundos digitales" },
+  "int.musica": { dimension: "intereses", label: "música y sonido" },
+  "int.deporte": { dimension: "intereses", label: "deporte y actividad física" },
+  "int.idiomas": { dimension: "intereses", label: "idiomas y otras culturas" },
+  "int.turismo_gastronomia": { dimension: "intereses", label: "turismo, gastronomía y eventos" },
 
   // 2 · Personalidad y preferencias (modos de trabajo)
   "mod.crear": { dimension: "personalidad", label: "crear cosas nuevas" },

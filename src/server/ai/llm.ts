@@ -16,8 +16,10 @@ import type { Prompt } from "./prompts";
  *
  * - Toda salida se valida con Zod.
  * - Cada llamada devuelve una traza (tarea, modelo, versión de prompt).
- * - Si se alcanza el límite gratuito (HTTP 429) se reintenta una vez; si
- *   vuelve a fallar, devuelve data = null y el llamador usa su respaldo.
+ * - Si se alcanza el límite por minuto del plan gratuito (HTTP 429) se espera lo
+ *   que indique el proveedor y se reintenta (hasta 3 intentos). Si el pedido es
+ *   más grande que el límite, no se reintenta. Si falla, devuelve data = null y el
+ *   llamador usa su respaldo.
  */
 export type Tier = "reasoning" | "fast" | "planner";
 
@@ -37,6 +39,27 @@ function modelFor(tier: Tier) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+const ATTEMPTS = 3;
+/**
+ * Tope de salida del planificador. En el plan gratis de Groq, qwen3.8-27b admite
+ * 1000 tokens de salida por minuto y rechaza cualquier pedido que pueda pasarse.
+ */
+const PLANNER_MAX_TOKENS = 900;
+
+/** Cuánto esperar ante un 429: lo que indique Groq (encabezado o mensaje) más un margen, entre 2 y 20 s. */
+export function retryDelayMs(retryAfterHeader: string | null | undefined, message: string): number {
+  const header = Number(retryAfterHeader);
+  const m = /try again in ([\d.]+)(ms|s)/i.exec(message);
+  const fromMsg = m ? Number(m[1]) * (m[2].toLowerCase() === "ms" ? 1 : 1000) : NaN;
+  const base = Number.isFinite(fromMsg) ? fromMsg : Number.isFinite(header) && header > 0 ? header * 1000 : 5000;
+  return Math.min(Math.max(base + 1000, 2000), 20_000);
+}
+
+/** Un pedido más grande que el límite por minuto nunca va a entrar: no tiene sentido reintentar. */
+export function tooLarge(message: string): boolean {
+  return /request too large|exceed the enforced limit/i.test(message);
+}
+
 export const providerLLM: LLM = {
   async run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts: { timeoutMs?: number } = {}): Promise<LLMResult<T>> {
     const { model, effort } = modelFor(prompt.tier);
@@ -47,7 +70,7 @@ export const providerLLM: LLM = {
     // El helper genera un JSON Schema estricto (sin propiedades extra, todo requerido).
     const format = zodTextFormat(schema, prompt.id.replace(/[^a-z_]/gi, "_"));
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       try {
         const res = await client.chat.completions.create(
           {
@@ -63,6 +86,7 @@ export const providerLLM: LLM = {
             },
             // Groq: no incluir el razonamiento en la respuesta (menos tokens).
             ...(env.AI_PROVIDER === "groq" ? { include_reasoning: false } : {}),
+            ...(prompt.tier === "planner" ? { max_completion_tokens: PLANNER_MAX_TOKENS } : {}),
           } as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming,
           { timeout: opts.timeoutMs ?? 45_000 },
         );
@@ -74,13 +98,12 @@ export const providerLLM: LLM = {
       } catch (err) {
         const apiErr = err instanceof OpenAI.APIError ? err : null;
         const status = apiErr?.status;
-        if (status === 429 && attempt === 0) {
-          // Límite por minuto del plan gratuito: esperar lo que indique el proveedor (máx. 20 s) y reintentar una vez.
-          const retryAfter = Number(apiErr?.headers?.get?.("retry-after")) || 5;
-          await sleep(Math.min(retryAfter, 20) * 1000);
+        const message = err instanceof Error ? err.message : String(err);
+        if (status === 429 && attempt < ATTEMPTS - 1 && !tooLarge(message)) {
+          await sleep(retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
           continue;
         }
-        console.error(`[ai] ${prompt.id} failed:`, status ?? "", err instanceof Error ? err.message : err);
+        console.error(`[ai] ${prompt.id} failed:`, status ?? "", message);
         return { data: null, trace };
       }
     }

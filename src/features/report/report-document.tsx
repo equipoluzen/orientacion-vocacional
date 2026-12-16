@@ -156,7 +156,7 @@ export function ReportDocument({
               {report.questions.map((q, i) => (
                 <li key={q} className="grid grid-cols-[2rem_1fr] items-baseline gap-x-3">
                   <span className="voice text-[22px] text-mint">{i + 1}</span>
-                  <p className="voice text-[22px] leading-[1.35] sm:text-[24px]">{q}</p>
+                  <p className="text-[19px] font-medium leading-[1.4] sm:text-[21px]">{q}</p>
                 </li>
               ))}
             </ol>
@@ -171,7 +171,7 @@ export function ReportDocument({
             lo pensás:
           </p>
           <EducationMap className="mt-6" />
-          <p className="voice mt-6 max-w-[40ch] text-[22px] leading-[1.35] sm:text-[24px]">{EDUCATION_QUESTION}</p>
+          <p className="mt-6 max-w-[40ch] text-[19px] font-medium leading-[1.4] sm:text-[21px]">{EDUCATION_QUESTION}</p>
         </section>
 
         <section className="mt-20 grid gap-4 sm:grid-cols-2">

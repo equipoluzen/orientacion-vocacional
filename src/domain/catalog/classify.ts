@@ -57,7 +57,7 @@ const RULES: [RegExp, string[]][] = [
   [/enfermeria/, ["enfermeria"]],
   [/psicologia/, ["psicologia"]],
   [/ciencias del comportamiento/, ["psicologia", "economia"]],
-  [/kinesiologia|psicomotricidad|deporte|deportiv/, ["kinesiologia_deporte"]],
+  [/kinesiologia|psicomotricidad|deporte(?!s electronicos)|deportiv/, ["kinesiologia_deporte"]],
   [/nutricion/, ["nutricion"]],
   [/farmacia|bioquimica/, ["farmacia_bioquimica"]],
   [/obstetricia|fonoaudiologia|podologia|bioimagenes|instrumentacion quirurgica|anestesia|hemoterapia|cardiologicas|cosmetologia|optica|medicina nuclear|terapia ocupacional|musicoterapia|servicios de salud/, ["salud_profesiones"]],

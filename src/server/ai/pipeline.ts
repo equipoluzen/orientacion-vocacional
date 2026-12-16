@@ -36,7 +36,7 @@ export async function buildAIReport(
   const c = await matchCareers(llm, {
     profile: exploratory,
     digest: lines,
-    candidates: selectCandidates(profile, 40), // acotado para entrar en el límite por minuto del plan gratuito
+    candidates: selectCandidates(profile, 30), // acotado: junto con el paso A tiene que entrar en los 8000 tokens por minuto del plan gratis
     context: profile.context,
     contextLabels: contextLabels(profile),
   });

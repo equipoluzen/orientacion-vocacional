@@ -4,6 +4,12 @@
 >
 > Decisión del 10/11/2026: la metodología inicial se desarrolla con IA, sin especialistas externos. Incorporar más adelante a un psicólogo especializado en orientación vocacional queda como posibilidad, no como requisito del MVP.
 
+## v0.4.1 · Más áreas para marcar al empezar (15/12/2026)
+
+- Seis áreas de interés nuevas: inteligencia artificial y datos, videojuegos y mundos digitales, música y sonido, deporte y actividad física, idiomas y otras culturas, turismo, gastronomía y eventos (18 en total).
+- Cada una pesa fuerte en su campo de estudio (datos e IA, videojuegos, música, kinesiología y deporte, idiomas, turismo y gastronomía) y suma desde preguntas que ya existían; se agregó "Inglés u otros idiomas" a la pregunta de materias.
+- Se corrigió que "Deportes electrónicos" contara como carrera de deporte.
+
 ## v0.4 · Lo que faltaba de la devolución (15/12/2026)
 
 Revisando v0.3 contra los cuatro puntos del psicólogo, quedaban tres huecos. Lo que cambió:
@@ -42,7 +48,7 @@ Pendiente para validar en el piloto: si la apertura libre baja la finalización 
 
 ## Dimensiones y facetas
 
-Ocho dimensiones: intereses, personalidad y preferencias, habilidades percibidas, motivaciones, valores, estilo de vida deseado, preferencias académicas, y contexto y posibilidades. Las siete primeras se descomponen en **48 facetas** (`src/domain/methodology/dimensions.ts`). "Contexto" no puntúa afinidad: solo ordena opciones.
+Ocho dimensiones: intereses, personalidad y preferencias, habilidades percibidas, motivaciones, valores, estilo de vida deseado, preferencias académicas, y contexto y posibilidades. Las siete primeras se descomponen en **54 facetas** (18 de intereses) (`src/domain/methodology/dimensions.ts`). "Contexto" no puntúa afinidad: solo ordena opciones.
 
 Las facetas no son etiquetas: una persona puede puntuar alto en muchas. Sirven como lenguaje común entre las reglas y la IA.
 

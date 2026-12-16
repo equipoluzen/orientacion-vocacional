@@ -60,7 +60,7 @@ export function SceneCards() {
         <Chip sub="Completá la frase">Últimamente me engancho mucho con…</Chip>
         <div className="ml-auto w-[78%]">
           <div className="glass rounded-[16px] px-4 py-3">
-            <p className="voice text-[19px]">Editar videos con mis amigos, y que quede perfecto.</p>
+            <p className="text-[16px] leading-snug">Editar videos con mis amigos, y que quede perfecto.</p>
           </div>
         </div>
       </Scene>
