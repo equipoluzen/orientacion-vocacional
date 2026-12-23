@@ -4,6 +4,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import type { AITrace } from "@/domain/report/types";
 import { aiEnabled, env } from "../env";
+import { stripRefs } from "./clean";
 import type { Prompt } from "./prompts";
 
 /**
@@ -98,7 +99,7 @@ export const providerLLM: LLM = {
         if (!raw) return { data: null, trace };
         const parsed = schema.safeParse(JSON.parse(raw));
         if (!parsed.success) return { data: null, trace };
-        return { data: parsed.data, trace: { ...trace, ok: true } };
+        return { data: stripRefs(parsed.data), trace: { ...trace, ok: true } };
       } catch (err) {
         const apiErr = err instanceof OpenAI.APIError ? err : null;
         const status = apiErr?.status;

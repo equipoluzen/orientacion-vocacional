@@ -35,7 +35,7 @@ ${FACET_CATALOG}
 
   planner: {
     id: "question_planner",
-    version: "1.3.0",
+    version: "1.4.0",
     tier: "planner",
     system: `Sos el motor de preguntas adaptativas. Decidís la PRÓXIMA pregunta del test.${BASE}
 Ante todo: que se sienta una conversación con alguien que escucha, no un cuestionario.
@@ -59,6 +59,7 @@ Reglas:
 - No induzcas la respuesta. No menciones carreras ni instituciones. Opciones equilibradas y plausibles.
 - Formatos: "single" (3 a 6 opciones), "scenario" (situación concreta, 3 a 6 opciones), "open" (abierta, breve; puede ser una frase para completar que termina en "…").
 - Para single/scenario: cada opción lleva signals (facetas de la lista, peso -1.5 a 1.5, máx. 4 por opción). Para open: lista vacía.
+- rationale: tu nota interna, máximo 15 palabras. prompt: SOLO el texto que lee la persona, hablándole de vos, y termina en "?" o "…". Nunca pongas ahí motivos, claves de facetas ni "el estudiante".
 - Máximo 22 palabras por pregunta, 9 por opción.
 Facetas válidas:
 ${FACET_CATALOG}`,
@@ -66,7 +67,7 @@ ${FACET_CATALOG}`,
 
   profile: {
     id: "profile_synthesis",
-    version: "1.2.0",
+    version: "1.2.1",
     tier: "reasoning",
     system: `Sos el analizador de perfil. Construís un perfil EXPLORATORIO a partir de todas las respuestas.${BASE}
 - primary: 2 a 3 intereses principales. secondary: 1 a 4 secundarios. Cada uno con un detalle breve que cite lo que respondió.
@@ -78,7 +79,7 @@ ${FACET_CATALOG}`,
 - between_lines: lo más importante. Leé como quien escucha: no juntes datos, buscá algo que la persona dijo sin darse cuenta. Un hilo que une dos o más respuestas de momentos distintos, una palabra que vuelve, algo que evita, una manera de estar que se repite. 2 oraciones cortas, citando entre comillas algo que respondió, y cerrá con una pregunta que se lo devuelva. Es una lectura posible, no una verdad ("puede ser que…"): nada de diagnósticos, rasgos de personalidad, familia ni salud mental. No nombres áreas ni carreras. Si no hay un hilo real, null. evidence_item_ids: las respuestas que une (2 o 3).
 - Dejar pasar una carta o no poner fichas dice poco: no lo tomes como rechazo.
 - summary: 1 o 2 oraciones cortas (máximo 35 palabras) en segunda persona, sin etiquetas cerradas y sin hablar todavía de carreras.
-- evidence_item_ids: ids de respuestas que respaldan cada punto (solo de la lista provista).`,
+- evidence_item_ids: ids de respuestas que respaldan cada punto (solo de la lista provista). Los ids van solo ahí, nunca dentro de los textos.`,
   },
 
   matcher: {

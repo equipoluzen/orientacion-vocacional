@@ -66,19 +66,19 @@ export function ReportDocument({
             <InterestMapView map={report.map} />
           </section>
         )}
-        {report.words && report.words.length > 3 && (
+        {report.words && report.words.length >= 3 && (
           <section className="mb-20" aria-label="Lo que más apareció">
             <h2 className="display mb-7 text-center text-[28px] sm:text-[36px]">Lo que más apareció</h2>
             <WordCloud words={report.words} />
           </section>
         )}
         {report.reading && (
-          <section className="glass print-break mb-20 rounded-[var(--radius-card)] p-7 sm:p-10">
-            <h2 className="text-[15px] font-semibold text-mint">Entre líneas</h2>
-            <p className="mt-3 max-w-[44ch] text-[20px] font-medium leading-[1.42] sm:text-[24px]">{report.reading.text}</p>
+          <section className="pop-card print-break mb-20 rounded-[var(--radius-card)] p-7 sm:p-10">
+            <h2 className="text-[15px] font-bold">Entre líneas</h2>
+            <p className="mt-3 max-w-[44ch] text-[20px] font-medium leading-[1.6] sm:text-[24px]">{report.reading.text}</p>
             {report.reading.from.length > 0 && (
-              <details className="mt-5 text-[14.5px] text-[var(--text-muted)]">
-                <summary className="cursor-pointer underline decoration-white/25 underline-offset-4">De dónde sale</summary>
+              <details className="mt-5 text-[14.5px]">
+                <summary className="cursor-pointer underline decoration-black/40 underline-offset-4">De dónde sale</summary>
                 <ul className="mt-3 grid gap-1.5">{report.reading.from.map((f) => <li key={f}>{f}</li>)}</ul>
               </details>
             )}
@@ -91,9 +91,9 @@ export function ReportDocument({
             <h2 className="text-[17px] font-semibold">Con tus palabras</h2>
             <div className="mt-5 grid gap-6">
               {report.echoes.map((e) => (
-                <figure key={e.prompt} className="border-l-2 border-mint/50 pl-5">
+                <figure key={e.prompt}>
                   <figcaption className="text-[13.5px] text-[var(--text-faint)]">{e.prompt}</figcaption>
-                  <blockquote className="voice mt-1.5 max-w-[48ch] text-[21px] leading-[1.4] sm:text-[23px]">“{e.text}”</blockquote>
+                  <blockquote className="voice mt-1.5 max-w-[48ch] text-[21px] sm:text-[23px]">“{e.text}”</blockquote>
                 </figure>
               ))}
             </div>
@@ -244,7 +244,9 @@ function Themes({ title, items, strong = false }: { title: string; items: Profil
       <ul className="mt-3 grid gap-3">
         {items.map((t) => (
           <li key={t.label}>
-            <p className={strong ? "text-[19px] font-semibold tracking-[-0.01em]" : "text-[16.5px] font-semibold"}>{cap(t.label)}</p>
+            <p className={strong ? "text-[20px] font-semibold leading-[1.45] tracking-[-0.01em]" : "text-[16.5px] font-semibold"}>
+              {cap(t.label)}
+            </p>
             {t.detail && <p className="mt-0.5 text-[14.5px] leading-relaxed text-[var(--text-muted)]">{t.detail}</p>}
           </li>
         ))}
@@ -287,7 +289,7 @@ function CareerCard({
     <details open={open} className="glass print-break group rounded-[var(--radius-card)] p-6 sm:p-7">
       <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
         <div>
-          <p className="text-[13.5px] text-sky">{AFFINITY[r.level].label}</p>
+          <p className="text-[13.5px] font-medium text-mint">{AFFINITY[r.level].label}</p>
           <h3 className="mt-1 text-[21px] font-semibold tracking-[-0.015em] sm:text-[24px]">{r.name}</h3>
           <p className="mt-1.5 max-w-[62ch] text-[15px] leading-relaxed text-[var(--text-muted)]">{r.why}</p>
         </div>

@@ -18,7 +18,10 @@ const signalList = z.array(z.object({ facet: facetEnum, weight: z.number() }));
 const DIMS = DIMENSIONS.map((d) => d.id).filter((d) => d !== "contexto") as [DimensionId, ...DimensionId[]];
 
 export function plannerSchema(bankIds: [string, ...string[]]) {
+  // La nota interna va primero y la pregunta no tiene campo de aclaración: con ese campo, el modelo
+  // llegó a escribir su razonamiento como título y la pregunta real debajo.
   return z.object({
+    rationale: z.string(),
     action: z.enum(["bank", "generate"]),
     item_id: z.enum(bankIds).nullable(),
     question: z
@@ -26,12 +29,10 @@ export function plannerSchema(bankIds: [string, ...string[]]) {
         format: z.enum(["single", "scenario", "open"]),
         dimension: z.enum(DIMS),
         prompt: z.string(),
-        helper: z.string().nullable(),
         options: z.array(z.object({ label: z.string(), signals: signalList })),
         probes: z.array(facetEnum),
       })
       .nullable(),
-    rationale: z.string(),
   });
 }
 
@@ -84,21 +85,31 @@ function clampSignals(list: { facet: string; weight: number }[], max = 4): Signa
 
 const clean = (s: string, n: number) => s.replace(/\s+/g, " ").trim().slice(0, n);
 
+/** Claves de facetas, vocabulario del motor o la persona en tercera persona: nada de eso se le muestra a nadie. */
+const INTERNAL = /\b(int|mod|mot|val|vida|hab|acad|pref|per)\.[a-z_]+|\b(el|la|al|del) (estudiante|usuario|adolescente)\b|\bfacetas?\b|\bseñal(es)? de\b|\b(esta|la próxima) pregunta\b|\bdimensi(ón|ones)\b|\brationale\b/i;
+
+/** Una pregunta visible: breve, sin lenguaje interno y que termina preguntando o invitando a completar. */
+function visiblePrompt(text: string): string | null {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length < 10 || t.split(" ").length > 40 || INTERNAL.test(t)) return null;
+  return /(\?|…|\.\.\.)["”»)]?$/.test(t) ? t : null;
+}
+
 /** Exportada para tests: valida la decisión de la IA y la convierte en un Item. */
 export function toItem(out: PlannerOut, input: Pick<PlanInput, "candidates" | "nextGenIndex" | "allowOpen">): Item | null {
   if (out.action === "bank") {
     return input.candidates.find((c) => c.item.id === out.item_id)?.item ?? null;
   }
   const q = out.question;
-  if (!q || q.prompt.trim().length < 10) return null;
+  const prompt = q && visiblePrompt(q.prompt);
+  if (!q || !prompt) return null;
   if (q.format === "open" && !input.allowOpen) return null;
   const base = {
     id: `gen-${input.nextGenIndex}`,
     version: 1,
     dimension: q.dimension,
     kind: "deep" as const,
-    prompt: clean(q.prompt, 240),
-    helper: q.helper ? clean(q.helper, 160) : undefined,
+    prompt,
     probes: q.probes.filter(isFacetKey).slice(0, 3),
     generated: true,
   };
@@ -110,7 +121,7 @@ export function toItem(out: PlannerOut, input: Pick<PlanInput, "candidates" | "n
         label: clean(o.label, 120),
         signals: clampSignals(o.signals),
       }));
-      if (options.length < 3 || options.some((o) => !o.label)) return null;
+      if (options.length < 3 || options.some((o) => !o.label || INTERNAL.test(o.label))) return null;
       return { ...base, format: q.format, options };
     }
     case "open":

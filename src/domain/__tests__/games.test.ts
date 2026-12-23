@@ -75,8 +75,8 @@ describe("juegos (v0.5)", () => {
       largos.push(rs.length);
       const report = buildReport(rs, { ...base, areasConocidas: ["int.salud"] });
       expect(report.map).toBeDefined();
-      expect(report.words!.length).toBeGreaterThan(3);
-      expect(report.words!.some((w) => w.own && w.text === "fotos")).toBe(true);
+      expect(report.words!.length).toBeLessThanOrEqual(7);
+      expect(report.words!.map((w) => w.weight)).toEqual(report.words!.map((w) => w.weight).sort((a, b) => b - a));
       if (report.reading) lecturas++;
       const ok = ReportSchema.safeParse(report);
       expect(ok.success, JSON.stringify(ok.error?.issues.slice(0, 3))).toBe(true);
@@ -114,6 +114,16 @@ describe("calibración de los juegos", () => {
 });
 
 describe("mapa y palabras", () => {
+  it("una palabra textual aparece solo si la escribió en dos respuestas", () => {
+    const words = (second: string) => buildReport([
+      rec("op-relato", { kind: "text", text: "Sacar fotos en la terraza" }),
+      rec("frase-curiosidad", { kind: "text", text: second }),
+    ], base).words!.map((w) => w.text);
+    expect(words("Mirar fotos viejas")).toContain("fotos");
+    expect(words("Mirar fotos viejas")).not.toContain("terraza");
+    expect(words("Andar en bici")).not.toContain("fotos");
+  });
+
   it("las cartas de la apertura dan lugar a las 18 áreas", () => {
     const seen = new Set(["op-horas", "int-raro"].flatMap((id) => {
       const i = ITEM_BY_ID.get(id)!;

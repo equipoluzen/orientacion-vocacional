@@ -51,7 +51,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 /* ── Palabras ── */
 
-/** Una o dos palabras por faceta, para que se lean en grande. */
+/** Una o dos palabras por faceta, para que se lean de un vistazo. */
 const SHORT: Partial<Record<FacetKey, string>> = {
   ...(Object.fromEntries(Object.entries(MAP_PLACES).map(([k, v]) => [k, v!.name.toLowerCase()])) as Record<FacetKey, string>),
   "int.datos_ia": "datos", "mod.crear": "crear", "mod.analizar": "entender", "mod.ayudar": "acompañar", "mod.organizar": "ordenar",
@@ -71,7 +71,11 @@ const plain = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\
 
 export type CloudWord = { text: string; weight: number; own: boolean };
 
-/** Sus palabras (textuales) y lo que más se repitió en los juegos. Nunca palabras de un texto que sugiere malestar. */
+/**
+ * Lo que más se repitió, de más a menos y sin las áreas (esas ya están en el mapa). Una palabra textual
+ * entra solo si la escribió en dos respuestas o más: suelta y una sola vez no dice nada.
+ * Nunca palabras de un texto que sugiere malestar.
+ */
 export function wordCloud(p: Profile, responses: ResponseRecord[]): CloudWord[] {
   const own = new Map<string, { text: string; n: number }>();
   for (const r of responses) {
@@ -85,18 +89,17 @@ export function wordCloud(p: Profile, responses: ResponseRecord[]): CloudWord[] 
     }
   }
   const mine = [...own.values()]
+    .filter((w) => w.n >= 2)
     .sort((a, b) => b.n - a.n || b.text.length - a.text.length)
-    .slice(0, 8)
-    .map((w) => ({ text: w.text, weight: Math.min(1, 0.4 + (w.n - 1) * 0.25), own: true }));
+    .slice(0, 2)
+    .map((w) => ({ text: w.text, weight: Math.min(1, 0.4 + (w.n - 1) * 0.2), own: true }));
   const taken = new Set(mine.map((w) => plain(w.text)));
   const found = Object.values(p.facets)
-    .filter((f) => f.score > 0.25 && SHORT[f.key] && !taken.has(plain(SHORT[f.key]!)))
+    .filter((f) => f.score > 0.25 && FACETS[f.key].dimension !== "intereses" && SHORT[f.key] && !taken.has(plain(SHORT[f.key]!)))
     .sort((a, b) => b.score - a.score)
-    .slice(0, 14)
+    .slice(0, 7 - mine.length)
     .map((f) => ({ text: SHORT[f.key]!, weight: round(Math.min(1, f.score)), own: false }));
-  // Mezcladas en un orden fijo, para que lo más grande no quede todo junto arriba.
-  const all = [...found, ...mine];
-  return all.map((w, i) => ({ w, at: (i * 7) % 23 })).sort((a, b) => a.at - b.at).map(({ w }) => w);
+  return [...found, ...mine].sort((a, b) => b.weight - a.weight);
 }
 
 /* ── Lo que se repitió ── */

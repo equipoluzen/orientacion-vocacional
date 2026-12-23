@@ -1,3 +1,4 @@
+import { Hl } from "@/components/ui/highlight";
 import Link from "next/link";
 import { Horizon } from "@/components/ui/horizon";
 import { LinkButton } from "@/components/ui/button";
@@ -63,7 +64,7 @@ export default function Landing() {
       <section className="relative bg-graphite px-5 py-24 sm:px-8 sm:py-32">
         <div className="mx-auto max-w-6xl">
           <h2 className="display max-w-[18ch] text-[34px] sm:text-[52px]">
-            Una charla que te escucha en lugar de clasificarte.
+            Una charla que <Hl>te escucha</Hl> en lugar de clasificarte.
           </h2>
           <div className="mt-12 sm:mt-16">
             <SceneCards />

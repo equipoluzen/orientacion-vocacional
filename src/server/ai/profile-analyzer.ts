@@ -82,12 +82,15 @@ export async function synthesizeProfile(
       // Una lectura vale si se apoya en al menos dos respuestas; si no, queda la de las reglas.
       betweenLines:
         d.between_lines && d.between_lines.text.trim() && new Set(d.between_lines.evidence_item_ids).size >= 2
-          ? { text: d.between_lines.text.trim().slice(0, 500), itemIds: [...new Set(d.between_lines.evidence_item_ids)].slice(0, 3) }
+          ? { text: asQuestion(d.between_lines.text.trim().slice(0, 500)), itemIds: [...new Set(d.between_lines.evidence_item_ids)].slice(0, 3) }
           : undefined,
     },
     trace: res.trace,
   };
 }
+
+/** La lectura se devuelve como pregunta: es una posibilidad, no un veredicto. */
+export const asQuestion = (t: string) => (t.includes("?") ? t : `${t} ¿Te suena?`);
 
 function clamp(x: number, a: number, b: number) {
   return Math.max(a, Math.min(b, x));

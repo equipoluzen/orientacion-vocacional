@@ -13,6 +13,7 @@ import { buildAIReport } from "../pipeline";
 import { ReportSchema } from "@/domain/report/schema";
 import { matcherSchema, toRecommendations } from "../career-matcher";
 import { plannerSchema, toItem } from "../question-planner";
+import { stripRefs } from "../clean";
 
 const base: Onboarding = { edad: "17", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
 
@@ -88,7 +89,7 @@ describe("B · planificador de preguntas", () => {
       action: "generate", item_id: null, rationale: "profundizar",
       question: {
         format: "scenario", dimension: "intereses", prompt: "Te invitan a un hackatón de una semana. ¿Qué rol tomás?",
-        helper: null, probes: ["int.tecnologia"],
+        probes: ["int.tecnologia"],
         options: [
           { label: "Programo", signals: [{ facet: "int.tecnologia", weight: 9 }] },
           { label: "Diseño la experiencia", signals: [{ facet: "int.arte_diseno", weight: 1 }] },
@@ -101,17 +102,38 @@ describe("B · planificador de preguntas", () => {
     expect(item && "options" in item && item.options[0].signals?.["int.tecnologia"]).toBe(1.5);
   });
 
+  it("nunca muestra el razonamiento interno de la IA como pregunta", () => {
+    const ask = (prompt: string) => toItem(schema.parse({
+      action: "generate", item_id: null, rationale: "nota",
+      question: { format: "open", dimension: "valores", prompt, probes: [], options: [] },
+    }), { candidates, nextGenIndex: 1, allowOpen: true });
+    // Caso real del piloto (23/12/2026).
+    expect(ask("Reforzando la señal de int.sociales y val.equidad. El estudiante mencionó 'una biblioteca'. ¿Qué hacés?")).toBeNull();
+    expect(ask("Esta pregunta profundiza en cómo reacciona ante problemas concretos")).toBeNull();
+    expect(ask("Exploro si prefiere la acción directa o acompañar")).toBeNull();
+    expect(ask("Dijiste «editarlo hasta que quede». ¿Cómo sabés que ya está?")?.prompt).toContain("¿Cómo sabés");
+    expect(ask("Lo que más me cuesta soltar es…")).not.toBeNull();
+  });
+
   it("descarta preguntas mal formadas y abiertas sin consentimiento", () => {
     const tooFew = schema.parse({
       action: "generate", item_id: null, rationale: "",
-      question: { format: "single", dimension: "valores", prompt: "¿Qué preferís hacer los fines de semana?", helper: null, probes: [], options: [{ label: "A", signals: [] }] },
+      question: { format: "single", dimension: "valores", prompt: "¿Qué preferís hacer los fines de semana?", probes: [], options: [{ label: "A", signals: [] }] },
     });
     expect(toItem(tooFew, { candidates, nextGenIndex: 1, allowOpen: true })).toBeNull();
     const open = schema.parse({
       action: "generate", item_id: null, rationale: "",
-      question: { format: "open", dimension: "valores", prompt: "¿Qué problema te gustaría resolver?", helper: null, probes: [], options: [] },
+      question: { format: "open", dimension: "valores", prompt: "¿Qué problema te gustaría resolver?", probes: [], options: [] },
     });
     expect(toItem(open, { candidates, nextGenIndex: 1, allowOpen: false })).toBeNull();
+  });
+});
+
+describe("códigos internos en los textos", () => {
+  it("los quita de las frases y respeta los campos que son un código", () => {
+    expect(stripRefs({ detail: "Te engancha filmar (op-relato) y contar (op-casa, gen-2).", evidence_item_ids: ["op-relato"], n: null }))
+      .toEqual({ detail: "Te engancha filmar y contar.", evidence_item_ids: ["op-relato"], n: null });
+    expect(stripRefs("Trabajo en equipo (por ejemplo, en el colegio)")).toBe("Trabajo en equipo (por ejemplo, en el colegio)");
   });
 });
 

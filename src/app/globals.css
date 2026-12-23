@@ -9,6 +9,7 @@
   --color-sky: #9bcbd4;
   --color-mint: #b8dcd4;
   --color-frost: #e8eef0;
+  --color-lilac: #b9b8e6;
   --color-ink: #16212a; /* texto sobre fondos claros */
 
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
@@ -131,6 +132,26 @@ body {
   font-weight: 400;
   letter-spacing: -0.01em;
   line-height: 1.12;
+}
+
+/* ════════════ Resaltador ════════════ */
+.hl {
+  color: var(--color-ink);
+  background: var(--color-mint);
+  padding: 0.02em 0.2em 0.06em;
+  margin: 0 -0.04em;
+  border-radius: 0.22em 0.5em 0.28em 0.42em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* En títulos: la palabra no se corta y el renglón deja lugar para el color. */
+.display:has(> .hl) { line-height: 1.16; }
+.display > .hl { white-space: nowrap; }
+
+/* Tarjeta de color pleno, para lo que tiene que saltar a la vista. */
+.pop-card {
+  color: var(--color-ink);
+  background: var(--color-mint);
 }
 
 /* ════════════ Glass (con moderación) ════════════ */
