@@ -7,6 +7,7 @@ import { Horizon } from "@/components/ui/horizon";
 import { Wordmark } from "@/components/ui/wordmark";
 import { EDUCATION_QUESTION, EducationMap } from "@/components/education-map";
 import { AFFINITY, type ProfileTheme, type Recommendation, type Report } from "@/domain/report/types";
+import { InterestMapView, WordCloud } from "./report-visuals";
 import { ThemePicker } from "@/features/theme/theme-picker";
 
 /** Favoritos: quién los guarda lo decide quien usa el documento (sesión o cuenta). */
@@ -48,7 +49,7 @@ export function ReportDocument({
           <div className="flex items-center gap-5">
             <ThemePicker />
             {journeyLink && <Link href="/mi-recorrido" className="text-[15px] text-[var(--text-muted)] hover:text-frost">Mi recorrido</Link>}
-            <Button variant="ghost" className="px-0" onClick={() => window.print()}>Descargar PDF</Button>
+            <Button variant="ghost" className="px-0" onClick={() => window.print()} aria-label="Descargar PDF"><span className="hidden sm:inline">Descargar&nbsp;</span>PDF</Button>
           </div>
         </header>
         <div className="relative z-10 mx-auto max-w-4xl pt-16 sm:pt-24">
@@ -58,6 +59,32 @@ export function ReportDocument({
         </div>
       </section>
       <div className="print-plain mx-auto max-w-4xl px-5 pb-24 sm:px-8">
+        {/* ─────────── Lo primero se mira (v0.5): mapa, palabras y una lectura ─────────── */}
+        {report.map && (
+          <section className="mb-20" aria-label="Dónde estás hoy">
+            <h2 className="display mb-6 text-center text-[28px] sm:text-[36px]">Dónde estás hoy</h2>
+            <InterestMapView map={report.map} />
+          </section>
+        )}
+        {report.words && report.words.length > 3 && (
+          <section className="mb-20" aria-label="Lo que más apareció">
+            <h2 className="display mb-7 text-center text-[28px] sm:text-[36px]">Lo que más apareció</h2>
+            <WordCloud words={report.words} />
+          </section>
+        )}
+        {report.reading && (
+          <section className="glass print-break mb-20 rounded-[var(--radius-card)] p-7 sm:p-10">
+            <h2 className="text-[15px] font-semibold text-mint">Entre líneas</h2>
+            <p className="mt-3 max-w-[44ch] text-[20px] font-medium leading-[1.42] sm:text-[24px]">{report.reading.text}</p>
+            {report.reading.from.length > 0 && (
+              <details className="mt-5 text-[14.5px] text-[var(--text-muted)]">
+                <summary className="cursor-pointer underline decoration-white/25 underline-offset-4">De dónde sale</summary>
+                <ul className="mt-3 grid gap-1.5">{report.reading.from.map((f) => <li key={f}>{f}</li>)}</ul>
+              </details>
+            )}
+          </section>
+        )}
+
         {/* ─────────── Con sus palabras (v0.3) ─────────── */}
         {report.echoes && report.echoes.length > 0 && (
           <section className="print-break mb-16">
@@ -110,16 +137,15 @@ export function ReportDocument({
         <section className="mt-20">
           <h2 className="display text-[28px] sm:text-[36px]">Puertas para mirar</h2>
           <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[var(--text-muted)]">
-            No es una lista de lo que tenés que estudiar. Son lugares donde lo que te interesa se estudia, cada uno a su
-            manera. Mirá varias, comparalas y preguntá: ninguna es la respuesta.
+            Lugares donde lo que te mueve se estudia. Mirá varias: ninguna es la respuesta.
           </p>
           <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-[var(--text-faint)]">
-            Todas existen en instituciones de CABA y GBA, según sus sitios oficiales. El nivel indica cuánto se relacionan
-            con lo que contaste: no es una probabilidad de éxito.
+            Todas existen en CABA y GBA, según sus sitios oficiales. El nivel muestra cuánto se relacionan con lo que
+            contaste: no es una probabilidad de éxito.
           </p>
           <LevelsLegend />
           <div className="mt-6 grid gap-4">
-            {report.principal.map((r, i) => card(r, i === 0))}
+            {report.principal.map((r) => card(r))}
           </div>
         </section>
 
@@ -149,8 +175,7 @@ export function ReportDocument({
           <section className="print-break mt-20">
             <h2 className="display text-[28px] sm:text-[36px]">Preguntas para llevarte</h2>
             <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[var(--text-muted)]">
-              No hace falta contestarlas ahora. Sirven para pensar, para charlar con alguien o para volver a mirar esto en
-              unos meses.
+              No hace falta contestarlas ahora.
             </p>
             <ol className="mt-8 grid gap-5">
               {report.questions.map((q, i) => (
@@ -167,10 +192,12 @@ export function ReportDocument({
         <section className="print-break mt-20">
           <h2 className="display text-[28px] sm:text-[36px]">El mapa es más grande</h2>
           <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[var(--text-muted)]">
-            Estas puertas salen de lo que contaste hoy, pero no son las únicas. Algunas cosas para tener en cuenta mientras
-            lo pensás:
+            Estas puertas salen de lo que contaste hoy, pero no son las únicas.
           </p>
-          <EducationMap className="mt-6" />
+          <details className="mt-5">
+            <summary className="cursor-pointer text-[15px] text-frost/80 underline decoration-white/25 underline-offset-4">Cuatro cosas para tener en cuenta</summary>
+            <EducationMap className="mt-4" />
+          </details>
           <p className="mt-6 max-w-[40ch] text-[19px] font-medium leading-[1.4] sm:text-[21px]">{EDUCATION_QUESTION}</p>
         </section>
 
@@ -188,7 +215,7 @@ export function ReportDocument({
             <h3 className="text-[17px] font-semibold">Cómo se hizo este informe</h3>
             <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--text-muted)]">
               {report.engine.mode === "ia"
-                ? "La IA interpretó tus respuestas y eligió carreras solo entre las del catálogo verificado."
+                ? "La IA interpretó tus respuestas y buscó carreras solo entre las del catálogo verificado."
                 : "Se armó con las reglas del sistema, sin IA."}{" "}
               {report.engine.note}{" "}
               Es una herramienta de exploración: no es un test psicométrico validado, ni un diagnóstico, ni reemplaza una
@@ -365,7 +392,7 @@ function CareerCard({
         </ul>
         <p className="mt-3 text-[12.5px] leading-relaxed text-[var(--text-faint)]">
           {r.pendingData.length > 0 && <>Pendiente de verificar en la mayoría de las instituciones: {r.pendingData.join(", ")}. </>}
-          Consultá la fuente oficial antes de decidir.
+          Consultá siempre la fuente oficial.
         </p>
         {link && (
           <Link href={`/carreras/${r.careerId}`} className="no-print mt-4 inline-block text-[14px] text-sky underline decoration-sky/30 underline-offset-4">

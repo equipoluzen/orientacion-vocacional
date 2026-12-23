@@ -7,8 +7,11 @@ export type ItemFormat =
   | "single" // opción múltiple, una respuesta
   | "multi" // opción múltiple, varias respuestas
   | "scenario" // situación concreta, una respuesta
-  | "likert" // 1–5 cuánto te identifica
-  | "bipolar" // entre dos polos
+  | "swipe" // juego: cartas que enganchan o se dejan pasar, de a una
+  | "duel" // juego: rondas rápidas de "esto o aquello"
+  | "place" // juego: tocar un lugar de una escena dibujada
+  | "tokens" // juego: repartir fichas
+  | "likert" // histórico (hasta v0.4): ya no se pregunta, solo se interpreta
   | "open" // respuesta abierta (analizada por IA)
   | "context"; // datos de contexto (no puntúan afinidad)
 
@@ -43,6 +46,8 @@ type BaseItem = {
   helper?: string;
   /** Facetas que este ítem ayuda a aclarar (para profundizar o resolver tensiones). */
   probes?: FacetKey[];
+  /** Nombra estudios o trabajo: se deja para cuando la persona ya habló bastante. */
+  late?: boolean;
   requires?: Requirement;
   /** Si es un ítem generado por IA, no pertenece al banco versionado. */
   generated?: boolean;
@@ -54,23 +59,29 @@ export type ChoiceItem = BaseItem & {
 };
 export type MultiItem = BaseItem & { format: "multi"; options: Option[]; max: number };
 export type LikertItem = BaseItem & { format: "likert"; signals: Signals };
-export type BipolarItem = BaseItem & {
-  format: "bipolar";
-  left: { label: string; signals: Signals };
-  right: { label: string; signals: Signals };
-};
+/** Cartas de a una. Lo que se deja pasar suma apenas en contra (ver PASS_WEIGHT). */
+export type SwipeItem = BaseItem & { format: "swipe"; options: Option[]; left: string; right: string };
+/** Rondas de a dos: options[0] contra options[1], options[2] contra options[3]… */
+export type DuelItem = BaseItem & { format: "duel"; options: Option[] };
+export type Icon =
+  | "olla" | "nota" | "joystick" | "libro" | "destornillador" | "charla" | "arbol" | "puerta"
+  | "faro" | "brote" | "martillo" | "fuego" | "barco" | "cruz" | "ronda" | "radio";
+export type PlaceOption = Option & { name: string; icon: Icon; area: number[] };
+export type PlaceItem = BaseItem & { format: "place"; scene: "casa" | "isla"; options: PlaceOption[] };
+export type TokensItem = BaseItem & { format: "tokens"; options: Option[]; total: number };
 /**
  * Abierta. Con `stem`, es una frase para completar ("Me enoja mucho cuando…"):
  * se siente menos como una pregunta de test y deja hablar a la persona.
  */
 export type OpenItem = BaseItem & { format: "open"; placeholder?: string; stem?: string };
 
-export type Item = ChoiceItem | MultiItem | LikertItem | BipolarItem | OpenItem;
+export type Item = ChoiceItem | MultiItem | SwipeItem | DuelItem | PlaceItem | TokensItem | LikertItem | OpenItem;
 
 /** Respuesta tal como la guarda el cliente. */
 export type Answer =
   | { kind: "choice"; optionIds: string[] }
-  | { kind: "scale"; value: number } // likert 1..5 · bipolar -2..2
+  | { kind: "tokens"; alloc: Record<string, number> } // fichas por opción
+  | { kind: "scale"; value: number } // likert 1..5 (histórico)
   | { kind: "text"; text: string }
   | { kind: "skip" };
 

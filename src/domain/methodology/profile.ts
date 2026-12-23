@@ -61,7 +61,14 @@ export function interpret(item: Item, r: ResponseRecord): { signals: Signals; la
   switch (item.format) {
     case "single":
     case "scenario":
+    case "duel": {
+      if (a.kind !== "choice") return [];
+      return item.options
+        .filter((op) => a.optionIds.includes(op.id))
+        .map((op) => ({ signals: scale(op.signals ?? {}, DUEL_WEIGHT), label: op.label }));
+    }
     case "multi":
+    case "place":
     case "context": {
       if (a.kind !== "choice") return [];
       return item.options
@@ -73,17 +80,38 @@ export function interpret(item: Item, r: ResponseRecord): { signals: Signals; la
       const f = (a.value - 3) / 2; // 1..5 → -1..1
       return [{ signals: scale(item.signals, f), label: LIKERT_LABELS[a.value - 1] ?? "" }];
     }
-    case "bipolar": {
-      if (a.kind !== "scale") return [];
-      const v = a.value; // -2..2
-      if (v === 0) return [{ signals: {}, label: "En el medio" }];
-      const side = v < 0 ? item.left : item.right;
-      return [{ signals: scale(side.signals, Math.abs(v) / 2), label: side.label }];
+    case "swipe": {
+      if (a.kind !== "choice") return [];
+      return item.options.map((op) =>
+        a.optionIds.includes(op.id)
+          ? { signals: scale(op.signals ?? {}, LIKE_WEIGHT), label: op.label }
+          : { signals: scale(op.signals ?? {}, PASS_WEIGHT), label: `Dejaste pasar: ${op.label}` },
+      );
+    }
+    case "tokens": {
+      if (a.kind !== "tokens") return [];
+      return item.options
+        .filter((op) => (a.alloc[op.id] ?? 0) > 0)
+        .sort((x, y) => a.alloc[y.id] - a.alloc[x.id])
+        .map((op) => {
+          const n = a.alloc[op.id];
+          return { signals: scale(op.signals ?? {}, Math.min(1.2, n / 5)), label: `${op.label} (${n} ${n === 1 ? "ficha" : "fichas"})` };
+        });
     }
     case "open":
       return []; // las respuestas de texto se interpretan arriba
   }
 }
+
+/** Dejar pasar una carta dice poco: puede ser que hoy no, no que no guste. */
+const PASS_WEIGHT = -0.25;
+/**
+ * Un juego junta muchas respuestas en un gesto: cada una pesa menos que una pregunta entera.
+ * Calibrado para que contestar al azar no dé "afinidad muy marcada" más seguido que en la 0.4
+ * (200 recorridos simulados: 219 de 1200 carreras, contra 423).
+ */
+const LIKE_WEIGHT = 0.8;
+const DUEL_WEIGHT = 0.5;
 
 export const LIKERT_LABELS = ["Nada que ver", "Poco", "Más o menos", "Bastante", "Muchísimo"];
 
@@ -105,7 +133,7 @@ export function buildProfile(responses: ResponseRecord[], onboarding?: Onboardin
     coverageCount.contexto += 1;
     // Áreas que la persona ya tiene en mente: evidencia leve, declarada.
     for (const k of onboarding.areasConocidas) {
-      facets[k].evidence.push({ itemId: "onboarding", delta: 0.6, answerLabel: "Lo marcaste al empezar" });
+      facets[k].evidence.push({ itemId: "onboarding", delta: 0.6, answerLabel: "Ya lo tenías en mente" });
     }
   }
 

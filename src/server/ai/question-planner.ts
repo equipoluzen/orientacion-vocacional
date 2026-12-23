@@ -23,12 +23,11 @@ export function plannerSchema(bankIds: [string, ...string[]]) {
     item_id: z.enum(bankIds).nullable(),
     question: z
       .object({
-        format: z.enum(["single", "scenario", "likert", "open"]),
+        format: z.enum(["single", "scenario", "open"]),
         dimension: z.enum(DIMS),
         prompt: z.string(),
         helper: z.string().nullable(),
         options: z.array(z.object({ label: z.string(), signals: signalList })),
-        statement_signals: signalList,
         probes: z.array(facetEnum),
       })
       .nullable(),
@@ -113,11 +112,6 @@ export function toItem(out: PlannerOut, input: Pick<PlanInput, "candidates" | "n
       }));
       if (options.length < 3 || options.some((o) => !o.label)) return null;
       return { ...base, format: q.format, options };
-    }
-    case "likert": {
-      const signals = clampSignals(q.statement_signals);
-      if (!Object.keys(signals).length) return null;
-      return { ...base, format: "likert", signals };
     }
     case "open":
       return { ...base, format: "open" };

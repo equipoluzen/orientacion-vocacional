@@ -81,7 +81,7 @@ export const STUDY_FIELDS: StudyField[] = [
   { id: "humanidades", name: "Letras, historia y filosofía", summary: "Textos, ideas y el pasado para entender la cultura y el pensamiento.",
     profile: { "int.humanidades": 1, "acad.teorica": 0.9, "acad.escritura": 0.9, "hab.verbal": 0.7, "val.conocimiento": 0.8, "mod.analizar": 0.5 } },
   { id: "musica", name: "Música y producción musical", summary: "Interpretación, composición, producción y tecnología del sonido.",
-    profile: { "int.musica": 1, "int.arte_diseno": 0.5, "mot.expresion": 1, "mod.crear": 0.8, "vida.flexible": 0.5, "hab.digital": 0.3, "acad.practica": 0.6 } },
+    profile: { "int.musica": 1.6, "int.arte_diseno": 0.2, "mot.expresion": 0.9, "mod.crear": 0.8, "vida.flexible": 0.5, "hab.digital": 0.3, "acad.practica": 0.6 } },
   { id: "artes_visuales", name: "Artes visuales", summary: "Pintura, escultura, fotografía e instalación como formas de expresión.",
     profile: { "int.arte_diseno": 1, "mot.expresion": 1, "mod.crear": 0.9, "hab.visual": 0.8, "mot.autonomia": 0.5, "hab.manual": 0.4 } },
   { id: "turismo", name: "Turismo y hotelería", summary: "Organizar experiencias de viaje y gestionar servicios turísticos.",

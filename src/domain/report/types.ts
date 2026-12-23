@@ -1,4 +1,5 @@
 import type { ProgramLevel } from "../catalog/classify";
+import type { CloudWord, InterestMap, Reading } from "./visuals";
 
 export type AffinityLevel = "muy_marcada" | "clara" | "posible" | "exploratoria";
 
@@ -80,6 +81,12 @@ export type Report = {
   narrative?: string;
   /** Frases textuales de sus respuestas abiertas (v0.3): el informe le devuelve sus propias palabras. */
   echoes?: { prompt: string; text: string }[];
+  /** Punto en el mapa de intereses (v0.5). */
+  map?: InterestMap;
+  /** Palabras que más aparecieron (v0.5). */
+  words?: CloudWord[];
+  /** Algo que se repitió sin que se preguntara; con IA, una lectura entre líneas (v0.5). */
+  reading?: Reading;
   /** Preguntas abiertas para que se lleve (v0.3): abrir más que resolver. */
   questions?: string[];
   closing?: string;

@@ -1,8 +1,23 @@
-# Metodología del test — v0.4.0
+# Metodología del test — v0.5.0
 
 > Herramienta de **exploración y orientación vocacional asistida por IA**. No es un test psicométrico validado, ni un diagnóstico psicológico, ni reemplaza una orientación profesional. Así se presenta en la landing, el onboarding y el informe.
 >
 > Decisión del 10/11/2026: la metodología inicial se desarrolla con IA, sin especialistas externos. Incorporar más adelante a un psicólogo especializado en orientación vocacional queda como posibilidad, no como requisito del MVP.
+
+## v0.5 · Juegos, preguntas de costado y un informe para mirar (23/12/2026)
+
+| Lo que dijo el psicólogo | Ahora |
+|---|---|
+| No arrancar con "decidir"; orientar, más que hacer elegir. | Portada "Hablemos de vos, de lo que te mueve". Sin "elegir" ni "decidir" en preguntas ni en los textos de la IA. |
+| Que no te des cuenta de qué estás contestando; si se nota, se maneja. | Escenas de costado (una fiesta, una isla, un ascensor, una caja en el altillo). Cartas de a una, sin ver el conjunto. Las áreas se nombran recién al final. |
+| Hay preguntas muy obvias. | Salen materias favoritas, documental, "en qué sos bueno", ofertas de trabajo y todas las frases tipo "me interesa…". Las que nombran estudiar o trabajar aparecen desde la mitad. |
+| "Muy bueno, bueno, no tan bueno: nunca sé qué contestar." | No queda ninguna escala. La IA tampoco puede generarlas. |
+| Un punto en un cuadrante; las palabras más grandes; menos texto. | Mapa, palabras y textos del informe más cortos; lo secundario queda plegado. |
+| Que la IA no recopile datos: que lea y escriba lo que no notaste. | "Entre líneas" (`between_lines`): un hilo entre dos o más respuestas, citado y devuelto como pregunta. |
+
+Juegos: **cartas** (`swipe`), **esto o aquello** (`duel`), **escenas para tocar** (`place`) y **fichas** (`tokens`). El recorrido baja a 14–26 pasos (antes 18–40), con hasta 5 momentos para escribir. Pesos y calibración: D38.
+
+A mirar en el piloto: si baja el abandono, si se entiende el mapa y si "Entre líneas" se siente propio o genérico.
 
 ## v0.4.1 · Más áreas para marcar al empezar (15/12/2026)
 
@@ -56,7 +71,7 @@ Las facetas no son etiquetas: una persona puede puntuar alto en muchas. Sirven c
 
 | Capa | Qué aporta |
 |---|---|
-| Banco versionado (~50 ítems) | 7 formatos: opción única, múltiple, escenario, escala de identificación, entre dos polos, abierta, contexto. Cada opción declara señales (±2) sobre facetas. |
+| Banco versionado (~50 ítems) | 8 formatos: cartas, esto o aquello, escenas para tocar, fichas, opción única o situación, múltiple, abierta, contexto. Cada opción declara señales (±2) sobre facetas. |
 | Profundización | Ítems que solo aparecen cuando un interés supera un umbral (p. ej. tecnología ≥ 0,35). |
 | Pasatiempo o vocación | Para los dos intereses más fuertes: "¿lo disfrutás como pasatiempo o te imaginás trabajando de eso?". La respuesta ajusta el peso vocacional de ese interés. |
 | Tensiones | Si una faceta tiene evidencia fuerte a favor y en contra, se buscan ítems que la aclaren. |

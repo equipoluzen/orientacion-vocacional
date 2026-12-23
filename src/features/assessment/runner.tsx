@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { FacetKey } from "@/domain/methodology/dimensions";
 import type { Answer, Item, ResponseRecord } from "@/domain/methodology/types";
 import { requestNext } from "./engine-client";
 import { CARE_RESOURCES } from "./care-resources";
+import { AreasStep } from "./areas-step";
 import { FlowShell } from "./flow-shell";
 import { QuestionView } from "./question-view";
 import { loadSession, saveSession, type SessionState } from "./session";
@@ -14,7 +16,7 @@ import { track } from "@/features/pilot/track";
 type Progress = { overall: number; dimensions: { id: string; label: string; ratio: number }[] };
 
 /** Una línea tranquila en lugar de una barra de progreso. */
-function closing(overall: number) {
+function mood(overall: number) {
   if (overall < 0.25) return "Sin apuro. Esto no tiene respuestas correctas.";
   if (overall < 0.6) return "Vamos bien. Seguí contando como te salga.";
   if (overall < 0.9) return "Ya tenemos bastante. Un poco más y armamos tu mapa.";
@@ -30,6 +32,7 @@ export function Runner() {
   const [error, setError] = useState<string | null>(null);
   const [care, setCare] = useState(false);
   const [ownWords, setOwnWords] = useState(false);
+  const [closing, setClosing] = useState(false); // ya no hay preguntas: falta "¿ya tenías algo en mente?"
 
   const advance = useCallback(
     async (s: SessionState) => {
@@ -44,13 +47,16 @@ export function Runner() {
         setOwnWords(Boolean(data.aiActive));
         setProgress(data.progress);
         if (data.step.type === "done") {
-          saveSession({ ...next, finished: true });
-          track("finish", { position: next.responses.length, meta: { answered: next.responses.length } });
-          router.push("/explorar/informe");
+          saveSession(next);
+          setSession(next);
+          setItem(null);
+          setClosing(true);
+          setBusy(false);
           return;
         }
         saveSession(next);
         setSession(next);
+        setClosing(false);
         setItem(data.step.item);
         setBusy(false);
       } catch (e) {
@@ -63,7 +69,7 @@ export function Runner() {
         setBusy(false);
       }
     },
-    [router],
+    [],
   );
 
   useEffect(() => {
@@ -100,6 +106,13 @@ export function Runner() {
     go({ ...session, responses: [...session.responses, rec] });
   }
 
+  function finish(areasConocidas: FacetKey[]) {
+    if (!session) return;
+    saveSession({ ...session, onboarding: { ...session.onboarding, areasConocidas }, finished: true });
+    track("finish", { position: session.responses.length, meta: { answered: session.responses.length } });
+    router.push("/explorar/informe");
+  }
+
   function back() {
     if (!session || session.responses.length === 0) return;
     track("back", { position: session.responses.length - 1 });
@@ -119,9 +132,9 @@ export function Runner() {
     >
       {/* Sin barras por dimensión (v0.3): no tiene que sentirse como un cuestionario que se completa.
           El avance se ve en el horizonte, que se ilumina a medida que la persona cuenta más. */}
-      {progress && (
+      {progress && !closing && (
         <p className="mb-8 text-[13px] text-[var(--text-faint)]" aria-live="polite">
-          {closing(progress.overall)}
+          {mood(progress.overall)}
         </p>
       )}
 
@@ -139,7 +152,7 @@ export function Runner() {
               </li>
             ))}
           </ul>
-          <Button variant="ghost" className="mt-2 px-0" onClick={() => setCare(false)}>Seguir con el test</Button>
+          <Button variant="ghost" className="mt-2 px-0" onClick={() => setCare(false)}>Seguir</Button>
         </div>
       )}
 
@@ -150,7 +163,11 @@ export function Runner() {
         </div>
       )}
 
-      {item ? (
+      {closing && !error ? (
+        <div className={busy ? "pointer-events-none opacity-60" : ""}>
+          <AreasStep initial={session?.onboarding.areasConocidas ?? []} onDone={finish} />
+        </div>
+      ) : item ? (
         <div className={busy ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}>
           <QuestionView
             key={`${item.id}-${session?.responses.length}`}
@@ -161,7 +178,7 @@ export function Runner() {
           />
         </div>
       ) : (
-        !error && <p className="voice mt-20 text-center text-[28px] text-[var(--text-muted)]">Preparando la primera pregunta…</p>
+        !error && <p className="voice mt-20 text-center text-[28px] text-[var(--text-muted)]">Un segundo…</p>
       )}
     </FlowShell>
   );

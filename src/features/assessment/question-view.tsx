@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { LIKERT_LABELS } from "@/domain/methodology/profile";
 import type { Answer, Item } from "@/domain/methodology/types";
 import { ChoiceChip } from "./flow-shell";
+import { DuelGame, PlaceGame, SwipeGame, TokensGame } from "./games";
 
 type Props = { item: Item; busy: boolean; onAnswer: (a: Answer) => void; ownWords?: boolean };
 
@@ -14,22 +14,15 @@ type Props = { item: Item; busy: boolean; onAnswer: (a: Answer) => void; ownWord
  * la opción de contestar cualquier cosa con palabras propias.
  */
 export function QuestionView({ item, busy, onAnswer, ownWords = false }: Props) {
-  // Las afirmaciones en primera persona son la voz del estudiante (entre comillas).
   // Preguntas, frases y cuadros de texto van en la letra común: la serif itálica no se leía bien en el celu.
-  const isStatement = item.format === "likert";
   const isSentence = item.format === "open" && Boolean(item.stem);
-  const canSayIt = ownWords && item.format !== "open" && item.format !== "context";
+  const canSayIt = ownWords && ["single", "scenario", "multi", "place"].includes(item.format);
   const [sayingIt, setSayingIt] = useState(false);
 
   return (
     <section key={item.id} className="rise flex flex-1 flex-col" aria-busy={busy}>
       {item.format === "scenario" && <p className="mb-3 text-[14px] text-sky">Imaginá esto</p>}
-      {isStatement ? (
-        <>
-          <p className="mb-3 text-[14px] text-[var(--text-muted)]">¿Te pasa?</p>
-          <h1 className="display text-[26px] leading-tight sm:text-[38px]">“{item.prompt}”</h1>
-        </>
-      ) : isSentence ? (
+      {isSentence ? (
         <p className="text-[16px] text-[var(--text-muted)]">{item.prompt}</p>
       ) : (
         <h1 className="display text-[28px] sm:text-[40px]">{item.prompt}</h1>
@@ -58,7 +51,7 @@ export function QuestionView({ item, busy, onAnswer, ownWords = false }: Props) 
   );
 }
 
-/** Responder con palabras propias en lugar de elegir una opción (lo interpreta la IA). */
+/** Responder con palabras propias en lugar de tocar una opción (lo interpreta la IA). */
 function OwnWords({ busy, onAnswer, onCancel }: { busy: boolean; onAnswer: (a: Answer) => void; onCancel: () => void }) {
   const [text, setText] = useState("");
   return (
@@ -138,70 +131,17 @@ function Body({ item, busy, onAnswer }: Props) {
         </>
       );
 
-    case "likert":
-      return (
-        <div role="radiogroup" className="stagger grid grid-cols-5 gap-2">
-          {LIKERT_LABELS.map((l, i) => (
-            <button
-              key={l}
-              role="radio"
-              aria-checked={picked[0] === String(i + 1)}
-              disabled={busy}
-              onClick={() => {
-                setPicked([String(i + 1)]);
-                setTimeout(() => onAnswer({ kind: "scale", value: i + 1 }), 180);
-              }}
-              className={`flex flex-col items-center gap-2.5 rounded-[var(--radius-control)] border px-1 py-4 text-[12.5px] leading-tight duration-300 active:scale-[0.96] active:duration-100 sm:text-[14px] ${
-                picked[0] === String(i + 1) ? "pop border-mint/70 bg-mint/20 shadow-[0_8px_30px_-14px_var(--glow-mint)]" : "border-white/12 bg-white/[0.05] hover:-translate-y-px hover:border-white/25 hover:bg-white/[0.09]"
-              }`}
-            >
-              <span
-                aria-hidden
-                className="rounded-full bg-gradient-to-b from-mint to-sky"
-                style={{ width: 8 + i * 4, height: 8 + i * 4, opacity: 0.35 + i * 0.16 }}
-              />
-              {l}
-            </button>
-          ))}
-        </div>
-      );
+    case "swipe":
+      return <SwipeGame item={item} busy={busy} onAnswer={onAnswer} />;
+    case "duel":
+      return <DuelGame item={item} busy={busy} onAnswer={onAnswer} />;
+    case "place":
+      return <PlaceGame item={item} busy={busy} onAnswer={onAnswer} />;
+    case "tokens":
+      return <TokensGame item={item} busy={busy} onAnswer={onAnswer} />;
 
-    case "bipolar": {
-      const values = [-2, -1, 0, 1, 2];
-      return (
-        <div>
-          <div className="grid grid-cols-2 gap-3 text-[15px] font-medium leading-snug">
-            <p>{item.left.label}</p>
-            <p className="text-right">{item.right.label}</p>
-          </div>
-          <div role="radiogroup" className="mt-5 flex items-center justify-between gap-2">
-            {values.map((v) => {
-              const size = 22 + Math.abs(v) * 10;
-              const sel = picked[0] === String(v);
-              return (
-                <button
-                  key={v}
-                  role="radio"
-                  aria-checked={sel}
-                  aria-label={v === 0 ? "En el medio" : `${Math.abs(v) === 2 ? "Mucho más" : "Un poco más"}: ${v < 0 ? item.left.label : item.right.label}`}
-                  disabled={busy}
-                  onClick={() => {
-                    setPicked([String(v)]);
-                    setTimeout(() => onAnswer({ kind: "scale", value: v }), 180);
-                  }}
-                  className="grid h-16 flex-1 place-items-center"
-                >
-                  <span
-                    className={`block rounded-full border transition-all duration-300 ${sel ? "border-mint bg-mint/80 shadow-[0_0_20px_var(--glow-mint)]" : "border-white/30 bg-white/[0.06] hover:bg-white/15"}`}
-                    style={{ width: size, height: size }}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      );
-    }
+    case "likert":
+      return null; // histórico: ya no se pregunta
 
     case "open":
       return (

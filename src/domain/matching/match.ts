@@ -178,7 +178,7 @@ function evidenceFor(contribs: Contribution[], p: Profile, responses: ResponseRe
       seen.add(e.itemId);
       const prompt =
         e.itemId === "onboarding"
-          ? "Áreas que tenías en mente al empezar"
+          ? "Lo que ya tenías en mente"
           : (() => { const it = resolveItemById(e.itemId, responses); return it ? itemText(it) : ""; })();
       out.push({ itemId: e.itemId, prompt, answer: e.answerLabel, note: `Se relaciona con ${r.label}.` });
       break;
@@ -200,7 +200,8 @@ export function deterministicRecommendations(
   for (const s of ranked) {
     if (principal.length >= 6) break;
     const f = s.bestField.field.id;
-    if ((fieldCount.get(f) ?? 0) >= 2) continue; // variedad: no más de 2 por campo
+    // Variedad: 2 por campo; 3 en el más afín, para que no lo ocupen solo carreras "puente".
+    if ((fieldCount.get(f) ?? 0) >= (f === ranked[0].bestField.field.id ? 3 : 2)) continue;
     fieldCount.set(f, (fieldCount.get(f) ?? 0) + 1);
     principal.push(s);
   }

@@ -53,13 +53,14 @@ export function profileSchema(itemIds: [string, ...string[]]) {
     hobbies: z.array(theme),
     tensions: z.array(theme),
     unexplored: z.array(z.string()),
+    between_lines: z.object({ text: z.string(), evidence_item_ids: ids }).nullable(),
   });
 }
 
 export async function synthesizeProfile(
   llm: LLM,
   input: { digest: string; facets: string; itemIds: [string, ...string[]] },
-): Promise<LLMResult<ExploratoryProfile>> {
+): Promise<LLMResult<ExploratoryProfile & { betweenLines?: { text: string; itemIds: string[] } }>> {
   const res = await llm.run(
     PROMPTS.profile,
     `<respuestas>\n${input.digest}\n</respuestas>\n\nSeñales calculadas por reglas (orientativas):\n${input.facets}`,
@@ -78,6 +79,11 @@ export async function synthesizeProfile(
       hobbies: t(d.hobbies, 3),
       tensions: t(d.tensions, 3),
       unexplored: d.unexplored.slice(0, 4).map((u) => u.slice(0, 200)),
+      // Una lectura vale si se apoya en al menos dos respuestas; si no, queda la de las reglas.
+      betweenLines:
+        d.between_lines && d.between_lines.text.trim() && new Set(d.between_lines.evidence_item_ids).size >= 2
+          ? { text: d.between_lines.text.trim().slice(0, 500), itemIds: [...new Set(d.between_lines.evidence_item_ids)].slice(0, 3) }
+          : undefined,
     },
     trace: res.trace,
   };

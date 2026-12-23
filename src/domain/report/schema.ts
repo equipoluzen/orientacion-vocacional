@@ -4,10 +4,14 @@
  * guardar cualquier cosa en la base.
  */
 import { z } from "zod";
+import { FACET_KEYS, type FacetKey } from "../methodology/dimensions";
 
 const s = (max: number) => z.string().max(max);
 const theme = z.object({ label: s(160), detail: s(800) });
 const level = z.enum(["muy_marcada", "clara", "posible", "exploratoria"]);
+
+const facet = z.enum(FACET_KEYS as [FacetKey, ...FacetKey[]]);
+const unit = z.number().min(-1).max(1);
 
 const institution = z.object({
   institutionId: s(40),
@@ -79,5 +83,8 @@ export const ReportSchema = z.object({
   narrative: s(3000).optional(),
   echoes: z.array(z.object({ prompt: s(300), text: s(400) })).max(4).optional(),
   questions: z.array(s(240)).max(6).optional(),
+  map: z.object({ x: unit, y: unit, near: z.array(facet).max(3), far: facet.optional(), emerging: z.array(facet).max(3) }).optional(),
+  words: z.array(z.object({ text: s(40), weight: z.number().min(0).max(1), own: z.boolean() })).max(30).optional(),
+  reading: z.object({ text: s(700), from: z.array(s(300)).max(4) }).optional(),
   closing: s(1500).optional(),
 });

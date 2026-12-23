@@ -24,7 +24,7 @@ function simulate(prefs: Record<string, number>, onboarding: Onboarding) {
 
 function answerFor(item: Item, aff: (s?: Record<string, number | undefined>) => number): Answer {
   switch (item.format) {
-    case "single": case "scenario": case "context": {
+    case "single": case "scenario": case "context": case "place": {
       const best = [...item.options].sort((a, b) => aff(b.signals) - aff(a.signals))[0];
       return { kind: "choice", optionIds: [best.id] };
     }
@@ -36,9 +36,19 @@ function answerFor(item: Item, aff: (s?: Record<string, number | undefined>) => 
       const a = aff(item.signals);
       return { kind: "scale", value: a > 1 ? 5 : a > 0.3 ? 4 : a > -0.3 ? 3 : a > -1 ? 2 : 1 };
     }
-    case "bipolar": {
-      const d = aff(item.right.signals) - aff(item.left.signals);
-      return { kind: "scale", value: d > 1 ? 2 : d > 0.2 ? 1 : d < -1 ? -2 : d < -0.2 ? -1 : 0 };
+    case "swipe":
+      return { kind: "choice", optionIds: item.options.filter((o) => aff(o.signals) > 0.2).map((o) => o.id) };
+    case "duel": {
+      const ids: string[] = [];
+      for (let i = 0; i < item.options.length; i += 2) {
+        const [a, b] = item.options.slice(i, i + 2);
+        ids.push(aff(b.signals) > aff(a.signals) ? b.id : a.id);
+      }
+      return { kind: "choice", optionIds: ids };
+    }
+    case "tokens": {
+      const [a, b] = [...item.options].sort((x, y) => aff(y.signals) - aff(x.signals));
+      return { kind: "tokens", alloc: { [a.id]: item.total - 3, [b.id]: 3 } };
     }
     default: return { kind: "skip" };
   }
@@ -53,8 +63,7 @@ describe("banco de preguntas", () => {
       expect(ids.has(item.id)).toBe(false);
       ids.add(item.id);
       const sigs = "options" in item ? item.options.map((o) => o.signals ?? {})
-        : item.format === "likert" ? [item.signals]
-        : item.format === "bipolar" ? [item.left.signals, item.right.signals] : [];
+        : item.format === "likert" ? [item.signals] : [];
       for (const s of sigs) for (const k of Object.keys(s)) expect(isFacetKey(k), `${item.id}:${k}`).toBe(true);
     }
     for (const f of STUDY_FIELDS) for (const k of Object.keys(f.profile)) expect(FACET_KEYS).toContain(k);
@@ -123,8 +132,11 @@ describe("validación del estado", () => {
 describe("conversación en vez de cuestionario (v0.3)", () => {
   const ob: Onboarding = { edad: "16", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
 
-  it("con IA arranca escuchando un relato libre; sin IA, con la apertura de opciones", () => {
-    const withAI = nextStep([], ob, { allowOpen: true, canGenerate: true }).step;
+  it("arranca jugando y sigue con un relato libre", () => {
+    const first = nextStep([], ob, { allowOpen: true, canGenerate: true }).step;
+    expect(first.type === "item" && first.item.format).toBe("place");
+    const juego: ResponseRecord = { itemId: "op-casa", itemVersion: 1, answer: { kind: "choice", optionIds: ["b"] } };
+    const withAI = nextStep([juego], ob, { allowOpen: true, canGenerate: true }).step;
     const withoutAI = nextStep([], { ...ob, aceptaIA: false }, { allowOpen: false, canGenerate: false }).step;
     expect(withAI.type === "item" && withAI.item.id).toBe("op-relato");
     expect(withoutAI.type === "item" && withoutAI.item.format).not.toBe("open");
@@ -160,10 +172,7 @@ describe("conversación en vez de cuestionario (v0.3)", () => {
 describe("sin IA, con palabras propias (v0.4)", () => {
   const opts = { allowOpen: true, canGenerate: false, requireOpen: false };
 
-  it("arranca con el relato libre y termina aunque no escriba nada", () => {
-    const first = nextStep([], base, opts).step;
-    expect(first.type === "item" && first.item.id).toBe("op-relato");
-
+  it("termina y devuelve sus frases en el informe", () => {
     const responses: ResponseRecord[] = [];
     for (let guard = 0; guard < 80; guard++) {
       const { step } = nextStep(responses, base, opts);
@@ -173,8 +182,9 @@ describe("sin IA, con palabras propias (v0.4)", () => {
       const it = step.item;
       const answer: Answer =
         it.format === "open" ? { kind: "text", text: "Me gusta editar videos con mis amigos y que quede perfecto" }
+        : it.format === "tokens" ? { kind: "tokens", alloc: { a: it.total } }
         : "options" in it ? { kind: "choice", optionIds: [it.options[0].id] }
-        : { kind: "scale", value: it.format === "likert" ? 3 : 0 };
+        : { kind: "scale", value: 3 };
       responses.push({ itemId: it.id, itemVersion: it.version, answer });
     }
     expect(responses.length).toBeLessThanOrEqual(LIMITS.max);

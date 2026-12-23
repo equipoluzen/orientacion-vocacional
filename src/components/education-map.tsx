@@ -9,11 +9,11 @@ const PATHS = [
     d: "Institutos terciarios y profesorados, tecnicaturas de dos o tres años, formación profesional y oficios, cursos cortos. Ninguno vale menos: son formas distintas de aprender.",
   },
   {
-    t: "Elegir no es para siempre",
+    t: "Nada es para siempre",
     d: "Mucha gente cambia de carrera, hace dos cosas a la vez o vuelve a estudiar años después. Lo que aprendés en el camino no se pierde.",
   },
   {
-    t: "Se puede probar antes de decidir",
+    t: "Se puede ir a probar",
     d: "Mirar el plan de estudios, ir a una charla informativa o a una clase abierta, hablar con alguien que lo estudia o trabaja de eso.",
   },
   {

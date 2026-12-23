@@ -30,7 +30,12 @@ export async function buildAIReport(
   // A · Perfil exploratorio
   const a = await synthesizeProfile(llm, { digest: digestText(lines), facets: facetSnapshot(profile), itemIds });
   trace.push(a.trace);
-  const exploratory = a.data ?? base.profile;
+  const { betweenLines, ...synthesized } = a.data ?? { betweenLines: undefined, ...base.profile };
+  const exploratory = synthesized;
+  const reading = betweenLines && {
+    text: betweenLines.text,
+    from: betweenLines.itemIds.map((id) => lines.find((l) => l.itemId === id)).flatMap((l) => (l ? [(l.short ?? l.answer).slice(0, 160)] : [])),
+  };
 
   // C · Recomendaciones sobre candidatas del catálogo
   const c = await matchCareers(llm, {
@@ -55,6 +60,7 @@ export async function buildAIReport(
     profile: exploratory,
     principal,
     discovery,
+    reading: reading ?? base.reading,
     narrative: d.data?.narrative,
     questions: d.data?.questions.length ? d.data.questions : base.questions,
     closing: d.data?.closing,

@@ -39,7 +39,7 @@ beforeAll(async () => {
       select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated;
   `);
-  for (const f of ["0001_init.sql", "0002_catalog_ai.sql", "0003_accounts_pilot.sql", "0004_methodology_0_4.sql", "0005_methodology_0_4_1.sql"]) await db.exec(sql(f));
+  for (const f of ["0001_init.sql", "0002_catalog_ai.sql", "0003_accounts_pilot.sql", "0004_methodology_0_4.sql", "0005_methodology_0_4_1.sql", "0006_methodology_0_5_0.sql"]) await db.exec(sql(f));
   await db.exec(`
     grant usage on schema public to anon, authenticated;
     grant all on all tables in schema public to anon, authenticated;

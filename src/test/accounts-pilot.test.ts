@@ -15,7 +15,8 @@ const onboarding: Onboarding = { edad: "16", anio: "5", zona: "gba_sur", areasCo
 
 function answer(item: Item): Answer {
   if (item.format === "likert") return { kind: "scale", value: 4 };
-  if (item.format === "bipolar") return { kind: "scale", value: 1 };
+  if (item.format === "tokens") return { kind: "tokens", alloc: { [item.options[0].id]: item.total } };
+  if (item.format === "duel") return { kind: "choice", optionIds: item.options.filter((_, i) => i % 2 === 0).map((o) => o.id) };
   if (item.format === "open") return { kind: "skip" };
   return { kind: "choice", optionIds: [item.options[0].id] };
 }

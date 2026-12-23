@@ -68,7 +68,7 @@ export function SceneCards() {
       <Scene
         title={["Las contradicciones", "también dicen algo"]}
         caption="Nadie es una sola cosa"
-        body="Si a veces elegís crear y otras ordenar, no es un error: es una pista para seguir explorando."
+        body="Si a veces te sale crear y otras ordenar, no es un error: es una pista."
         background="radial-gradient(55% 45% at 50% 55%, color-mix(in srgb, var(--color-mint) 35%, transparent), transparent 70%), linear-gradient(180deg, var(--color-petrol), var(--color-graphite))"
       >
         <svg aria-hidden viewBox="0 0 300 300" className="absolute inset-0 m-auto h-[80%] w-[80%] opacity-35">
@@ -76,7 +76,7 @@ export function SceneCards() {
             <ellipse key={r} cx="150" cy="160" rx={r * 1.1} ry={r * 0.7} fill="none" style={{ stroke: "var(--color-mint)" }} strokeWidth="0.8" />
           ))}
         </svg>
-        <div className="relative w-[80%]"><Chip>Elegís crear en casi todo</Chip></div>
+        <div className="relative w-[80%]"><Chip>Inventar aparece en casi todo</Chip></div>
         <div className="relative ml-auto w-[78%]"><Chip>Pero ordenar también aparece</Chip></div>
         <div className="relative w-[70%]"><Chip sub="Para pensar">¿De qué depende para vos?</Chip></div>
       </Scene>

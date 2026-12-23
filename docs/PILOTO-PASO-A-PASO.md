@@ -72,7 +72,7 @@ El mail gratis de Supabase manda pocos mensajes por hora y solo a los miembros d
 
 Hacer 2 o 3 recorridos completos, contestando como lo haría alguien distinto cada vez. Fijarse:
 
-- [ ] Que arranque pidiendo que cuentes algo tuyo y aparezcan frases para completar (señal de que la IA está activa).
+- [ ] Que arranque con el juego de la fiesta y después pida que cuentes algo tuyo. La señal de que la IA está activa es el botón "Ninguna me representa: lo digo a mi manera".
 - [ ] Que el informe diga "La IA interpretó tus respuestas…" y muestre la sección **Con tus palabras**.
 - [ ] Cuánto tarda el informe en aparecer. Si pasa de un minuto o da error, avisame: hay un límite del plan gratis de Vercel que quizás haya que ajustar.
 - [ ] Que el PDF se baje bien desde el celular.

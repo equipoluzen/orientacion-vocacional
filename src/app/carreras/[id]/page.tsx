@@ -143,7 +143,7 @@ async function CareerContent({ params }: { params: PageProps<"/carreras/[id]">["
           </ul>
           {pending.length > 0 && (
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-faint)]">
-              Pendiente de verificar en la mayoría de las ofertas: {pending.join(", ")}. Antes de decidir, consultá la fuente oficial.
+              Pendiente de verificar en la mayoría de las ofertas: {pending.join(", ")}. Consultá la fuente oficial.
             </p>
           )}
         </section>

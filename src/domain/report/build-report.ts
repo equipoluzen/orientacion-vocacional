@@ -4,11 +4,11 @@
  */
 import { CATALOG_VERSION } from "../catalog/catalog";
 import { DIMENSIONS, FACETS, METHODOLOGY_VERSION } from "../methodology/dimensions";
-import { emergingInterests } from "../methodology/engine";
 import { buildProfile, resolveItem, topFacets, type Profile } from "../methodology/profile";
 import type { Onboarding, ResponseRecord } from "../methodology/types";
 import { deterministicRecommendations } from "../matching/match";
 import type { ExploratoryProfile, Report } from "./types";
+import { interestMap, MAP_PLACES, repeatedThread, wordCloud } from "./visuals";
 
 const CONTEXT_LABELS: Record<string, Record<string, string>> = {
   zona: { caba: "CABA", gba_norte: "GBA Norte", gba_oeste: "GBA Oeste", gba_sur: "GBA Sur", otra: "Otra zona" },
@@ -32,19 +32,13 @@ export function highlightsOf(p: Profile) {
     .filter((h) => h.items.length > 0);
 }
 
-/** Une dos frases que ya pueden contener "y" sin que se lea "x y y". */
-function pair(xs: string[], prep = "") {
-  return xs.length === 2 ? `${xs[0]}, y también ${prep}${xs[1]}` : xs.join("");
-}
-
-export function deterministicProfile(p: Profile, onboarding: Onboarding): ExploratoryProfile {
+export function deterministicProfile(p: Profile): ExploratoryProfile {
   const interests = topFacets(p, "intereses", 5);
-  const modes = topFacets(p, "personalidad", 2).map((f) => FACETS[f.key].label);
+  const names = interests.slice(0, 2).map((f) => MAP_PLACES[f.key]?.name.toLowerCase() ?? FACETS[f.key].label);
   const mot = topFacets(p, "motivaciones", 1).map((f) => FACETS[f.key].label);
   const parts: string[] = [];
-  if (interests.length) parts.push(`Te atraen temas de ${pair(interests.slice(0, 2).map((f) => FACETS[f.key].label), "de ")}.`);
-  if (modes.length) parts.push(`Disfrutás ${pair(modes)}.`);
-  if (mot.length) parts.push(`Y te mueve ${mot[0]}.`);
+  if (names.length) parts.push(`Hoy lo que más asoma: ${names.join(", y también ")}.`);
+  if (mot.length) parts.push(`Y de fondo, ${mot[0]}.`);
   return {
     summary: parts.join(" ") || "Contaste poco todavía, y está bien: esto es un primer mapa para empezar a mirar.",
     primary: interests.slice(0, 2).map((f) => ({ label: FACETS[f.key].label, detail: "" })),
@@ -56,7 +50,6 @@ export function deterministicProfile(p: Profile, onboarding: Onboarding): Explor
       detail: "Respondiste en direcciones distintas. Puede depender del contexto.",
     })),
     unexplored: [
-      ...emergingInterests(p, onboarding).map((k) => `Apareció sin que lo marcaras: ${FACETS[k].label}`),
       ...DIMENSIONS.filter((d) => p.coverage[d.id].ratio < 1).map((d) => `Quedó menos información sobre: ${d.label.toLowerCase()}`),
     ],
   };
@@ -100,12 +93,15 @@ export function buildReport(responses: ResponseRecord[], onboarding: Onboarding)
     generatedAt: new Date().toISOString(),
     answeredCount: profile.answeredCount,
     engine: { mode: "reglas", trace: [] },
-    profile: deterministicProfile(profile, onboarding),
+    profile: deterministicProfile(profile),
     highlights: highlightsOf(profile),
     context: contextLabels(profile),
     principal,
     discovery,
     echoes: echoesOf(responses),
     questions: questionsOf(profile),
+    map: interestMap(profile, onboarding),
+    words: wordCloud(profile, responses),
+    reading: repeatedThread(profile, responses),
   };
 }

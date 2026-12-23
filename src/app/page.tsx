@@ -12,9 +12,9 @@ const STATIC_MODE = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 const SHOW_JOURNEY = !STATIC_MODE && process.env.STUDENT_ACCOUNTS === "1" && Boolean(process.env.SUPABASE_URL);
 
 const STEPS = [
-  { t: "Contanos un poco de vos", d: "Edad aproximada, año del secundario y zona. Sin nombre ni mail." },
-  { t: "Contá", d: "Situaciones, frases para completar y preguntas abiertas. Podés decir las cosas con tus palabras. Termina cuando hay suficiente, no a la pregunta 20." },
-  { t: "Mirá tu mapa", d: "Lo que fuiste contando, campos y carreras para mirar, por qué aparecen, qué podría no encajar y preguntas para seguir pensando." },
+  { t: "Contanos un poco de vos", d: "Edad, año del secundario y zona. Sin nombre ni mail." },
+  { t: "Jugá", d: "Cartas, escenas y rondas rápidas, con lugar para decir las cosas con tus palabras. Lo primero que te salga está bien." },
+  { t: "Mirá tu mapa", d: "Dónde estás hoy, las palabras que más aparecieron, algo que quizás no habías notado y carreras para mirar, con el porqué de cada una." },
   { t: "Volvé cuando quieras", d: "Lo que te interesa cambia, y está bien. Podés explorar de nuevo y ver qué se movió." },
 ];
 
@@ -34,25 +34,25 @@ export default function Landing() {
         </header>
 
         <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center px-5 pt-[11vh] text-center sm:pt-[13vh]">
-          <h1 className="rise display text-[42px] sm:text-[76px]">Antes de decidir<br className="sm:hidden" /> nada,</h1>
+          <h1 className="rise display text-[42px] sm:text-[76px]">Hablemos de vos,</h1>
           <div
             className="rise glass mt-5 rounded-[24px] px-5 pb-2.5 pt-1 sm:rounded-[26px] shadow-[0_0_60px_-10px_var(--glow-mint)] sm:px-9"
             style={{ animationDelay: "90ms" }}
           >
             <span className="voice whitespace-nowrap text-[35px] text-white [text-shadow:0_0_24px_rgb(232_238_240/0.55)] sm:text-[78px]">
-              conocé lo que te mueve
+              de lo que te mueve
             </span>
           </div>
           <p
             className="rise mt-7 max-w-[34ch] text-[16px] leading-relaxed text-[var(--text-muted)] sm:text-[18px]"
             style={{ animationDelay: "180ms" }}
           >
-            Una charla para pensar qué te interesa y por dónde podrías seguir. No te dice qué estudiar: te ayuda a abrir el mapa.
+            Unos juegos, algunas preguntas raras y lo que tengas ganas de contar. Al final, un mapa para orientarte.
           </p>
 
           <div className="mt-auto flex flex-col items-center gap-3 pb-14 pt-10 sm:pb-16">
             <LinkButton href="/explorar" variant="liquid" className="rise" >
-              Empezar a explorar
+              Empezar
             </LinkButton>
             <p className="text-[13px] text-[var(--text-muted)]">Sin crear cuenta. A tu ritmo.</p>
           </div>
@@ -108,7 +108,7 @@ export default function Landing() {
               <span className="block text-white/55">que una lista de carreras.</span>
             </h2>
             <p className="mt-5 max-w-[38ch] text-[16px] leading-relaxed text-[var(--text-muted)]">
-              No se trata de encontrar la respuesta correcta, sino de mirar todo lo que hay y pensar qué querés vos.
+              No hay una respuesta correcta. Hay mucho para mirar, y un lugar desde donde mirarlo: el tuyo.
             </p>
           </div>
           <EducationMap />
@@ -133,7 +133,7 @@ export default function Landing() {
               <ul className="mt-4 grid gap-3 text-[15.5px] leading-relaxed text-[var(--text-muted)]">
                 <li>Un diagnóstico psicológico ni un test psicométrico validado.</li>
                 <li>Un reemplazo de la orientación con un profesional. Es una exploración asistida por IA.</li>
-                <li>Una decisión. Elegir sigue siendo tuyo.</li>
+                <li>Una respuesta cerrada. Orienta; el camino lo hacés vos.</li>
               </ul>
             </div>
           </div>

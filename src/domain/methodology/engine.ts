@@ -11,20 +11,23 @@
  * (server/ai/question-planner.ts), que puede elegir otra pregunta del banco o
  * formular una nueva. Si la IA no está disponible o falla, se usa `fallback`.
  */
-import { FACETS, INTEREST_FACETS, type DimensionId, type FacetKey } from "./dimensions";
+import { FACETS, type DimensionId, type FacetKey } from "./dimensions";
 import { HOBBY_PREFIX, hobbyItem } from "./hobby";
-import { buildProfile, topFacets, type Profile } from "./profile";
+import { buildProfile, resolveItem, topFacets, type Profile } from "./profile";
 import { OPENING_SEQUENCE, QUESTION_BANK } from "./question-bank";
 import type { Item, Onboarding, Requirement, ResponseRecord } from "./types";
 
 // requiredOpen 3 (v0.3): con IA, al menos tres momentos para decir las cosas con palabras propias.
-export const LIMITS = { min: 18, max: 40, maxGenerated: 6, requiredOpen: 3, hobbyProbes: 2 };
+// v0.5: cada juego junta varias respuestas en un gesto, así que el recorrido es más corto (antes 18–40).
+export const LIMITS = { min: 14, max: 26, maxGenerated: 5, maxOpen: 5, requiredOpen: 3, hobbyProbes: 2 };
 
 /**
  * allowOpen: se pueden mostrar preguntas abiertas y frases para completar.
  * requireOpen: hay que contestar al menos LIMITS.requiredOpen antes de terminar (solo con IA,
  * que es la que las interpreta). Por defecto, igual a allowOpen.
  */
+const GAMES = new Set<string>(["swipe", "duel", "place", "tokens"]);
+
 export type EngineOptions = { allowOpen: boolean; canGenerate: boolean; requireOpen?: boolean };
 
 export type Candidate = { item: Item; score: number; reason: string };
@@ -50,6 +53,7 @@ export function nextStep(
   opts: EngineOptions,
 ): { step: NextStep; profile: Profile } {
   const profile = buildProfile(responses, onboarding);
+  const requireOpen = opts.requireOpen ?? opts.allowOpen;
   const asked = new Set(responses.map((r) => r.itemId));
   const n = responses.length;
 
@@ -68,16 +72,19 @@ export function nextStep(
   // Preguntas "pasatiempo o vocación" para los intereses más fuertes.
   const hobbyAsked = responses.filter((r) => r.itemId.startsWith(HOBBY_PREFIX)).length;
   const hobbyCandidates: Item[] =
-    n >= 9 && hobbyAsked < LIMITS.hobbyProbes
+    n >= 13 && hobbyAsked < LIMITS.hobbyProbes
       ? topInterests
           .slice(0, 2)
-          .filter((k) => profile.facets[k].score >= 0.45 && !asked.has(`${HOBBY_PREFIX}${k}`))
+          .filter((k) => profile.facets[k].score >= 0.35 && !asked.has(`${HOBBY_PREFIX}${k}`))
           .map(hobbyItem)
       : [];
 
+  // Tope de momentos para escribir (v0.5): suman, pero uno atrás del otro cansan. Sin IA, uno menos.
+  const openShown = responses.filter((r) => resolveItem(r)?.format === "open").length;
+  const openLeft = opts.allowOpen && openShown < LIMITS.maxOpen - (requireOpen ? 0 : 1);
   const available: Item[] = [
     ...QUESTION_BANK.filter(
-      (i) => !asked.has(i.id) && meets(i.requires, profile) && (opts.allowOpen || i.format !== "open"),
+      (i) => !asked.has(i.id) && meets(i.requires, profile) && (openLeft || i.format !== "open"),
     ),
     ...hobbyCandidates,
   ];
@@ -91,7 +98,8 @@ export function nextStep(
   const gaps = (Object.entries(profile.coverage) as [DimensionId, { ratio: number }][])
     .filter(([, c]) => c.ratio < 1)
     .map(([d]) => d);
-  const openMet = !(opts.requireOpen ?? opts.allowOpen) || openAnswered >= LIMITS.requiredOpen;
+  // Si salteó todas las de escribir, no se insiste más allá del tope.
+  const openMet = !requireOpen || openAnswered >= LIMITS.requiredOpen || !openLeft;
 
   // 2 · ¿Información suficiente y equilibrada?
   if (
@@ -134,6 +142,9 @@ export function nextStep(
       if (lastWasText) score -= 3; // no encadenar abiertas
     }
     if (item.dimension === "contexto") score -= n < 12 ? 2 : 0;
+    if (item.late && n < 10) score -= 4;
+    // Alternar juego y conversación: después de algo para leer o escribir, algo para tocar.
+    if (GAMES.has(item.format) && !GAMES.has(last[1]?.format ?? "")) score += 0.8;
     if (last[1]?.dimension === item.dimension) score -= 1.5;
     if (last[0]?.format === item.format && last[1]?.format === item.format) score -= 0.6;
     score -= idx * 0.001;
@@ -155,11 +166,4 @@ export function nextStep(
   }
 
   return { step: { type: "item", item: best.item, reason: best.reason }, profile };
-}
-
-/** Intereses que aparecen, pero que la persona no marcó al empezar. */
-export function emergingInterests(profile: Profile, onboarding: Onboarding): FacetKey[] {
-  return INTEREST_FACETS.filter(
-    (k) => profile.facets[k].score >= 0.35 && !onboarding.areasConocidas.includes(k),
-  );
 }

@@ -6,7 +6,7 @@ import { FACETS } from "../methodology/dimensions";
 import { interpret, itemText, resolveItem, type Profile } from "../methodology/profile";
 import type { ResponseRecord } from "../methodology/types";
 
-export type DigestLine = { itemId: string; dimension: string; prompt: string; answer: string };
+export type DigestLine = { itemId: string; dimension: string; prompt: string; answer: string; short?: string };
 
 export function digest(responses: ResponseRecord[]): DigestLine[] {
   const out: DigestLine[] = [];
@@ -14,10 +14,16 @@ export function digest(responses: ResponseRecord[]): DigestLine[] {
     const item = resolveItem(r);
     if (!item || r.answer.kind === "skip") continue;
     let answer = "";
+    let short: string | undefined; // para mostrar en el informe: sin lo que dejó pasar
     if (r.answer.kind === "text") answer = `«${r.answer.text}»`;
     else if (item.format === "context") continue; // el contexto va aparte
-    else answer = interpret(item, r).map((x) => x.label).join(" · ") || "En el medio";
-    out.push({ itemId: r.itemId, dimension: item.dimension, prompt: itemText(item), answer });
+    else if (item.format === "swipe" && r.answer.kind === "choice") {
+      const ids = r.answer.optionIds;
+      const list = (on: boolean) => item.options.filter((op) => ids.includes(op.id) === on).map((op) => op.label).join(" · ");
+      short = list(true) || undefined;
+      answer = `${item.right}: ${list(true) || "nada"} | ${item.left}: ${list(false) || "nada"}`;
+    } else answer = interpret(item, r).map((x) => x.label).join(" · ") || "Sin respuesta";
+    out.push({ itemId: r.itemId, dimension: item.dimension, prompt: itemText(item), answer, ...(short ? { short } : {}) });
   }
   return out;
 }

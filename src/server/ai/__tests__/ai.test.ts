@@ -24,9 +24,10 @@ function walk(n = 24): ResponseRecord[] {
     if (step.type !== "item") break;
     const it: Item = step.item;
     const answer: Answer =
-      "options" in it ? { kind: "choice", optionIds: [it.options[0].id] }
+      it.format === "tokens" ? { kind: "tokens", alloc: { [it.options[0].id]: it.total } }
+      : it.format === "duel" ? { kind: "choice", optionIds: it.options.filter((_, i) => i % 2 === 0).map((o) => o.id) }
+      : "options" in it ? { kind: "choice", optionIds: [it.options[0].id] }
       : it.format === "likert" ? { kind: "scale", value: 5 }
-      : it.format === "bipolar" ? { kind: "scale", value: -2 }
       : { kind: "skip" };
     out.push({ itemId: it.id, itemVersion: 1, answer });
   }
@@ -87,7 +88,7 @@ describe("B · planificador de preguntas", () => {
       action: "generate", item_id: null, rationale: "profundizar",
       question: {
         format: "scenario", dimension: "intereses", prompt: "Te invitan a un hackatón de una semana. ¿Qué rol tomás?",
-        helper: null, statement_signals: [], probes: ["int.tecnologia"],
+        helper: null, probes: ["int.tecnologia"],
         options: [
           { label: "Programo", signals: [{ facet: "int.tecnologia", weight: 9 }] },
           { label: "Diseño la experiencia", signals: [{ facet: "int.arte_diseno", weight: 1 }] },
@@ -103,12 +104,12 @@ describe("B · planificador de preguntas", () => {
   it("descarta preguntas mal formadas y abiertas sin consentimiento", () => {
     const tooFew = schema.parse({
       action: "generate", item_id: null, rationale: "",
-      question: { format: "single", dimension: "valores", prompt: "¿Qué preferís hacer los fines de semana?", helper: null, statement_signals: [], probes: [], options: [{ label: "A", signals: [] }] },
+      question: { format: "single", dimension: "valores", prompt: "¿Qué preferís hacer los fines de semana?", helper: null, probes: [], options: [{ label: "A", signals: [] }] },
     });
     expect(toItem(tooFew, { candidates, nextGenIndex: 1, allowOpen: true })).toBeNull();
     const open = schema.parse({
       action: "generate", item_id: null, rationale: "",
-      question: { format: "open", dimension: "valores", prompt: "¿Qué problema te gustaría resolver?", helper: null, statement_signals: [], probes: [], options: [] },
+      question: { format: "open", dimension: "valores", prompt: "¿Qué problema te gustaría resolver?", helper: null, probes: [], options: [] },
     });
     expect(toItem(open, { candidates, nextGenIndex: 1, allowOpen: false })).toBeNull();
   });
@@ -137,6 +138,7 @@ describe("pipeline del informe", () => {
       profile_synthesis: () => ({
         summary: "Te atrae crear.", primary: [{ label: "crear", detail: "d", evidence_item_ids: [items[0]] }],
         secondary: [], combinations: [], hobbies: [], tensions: [], unexplored: [],
+        between_lines: { text: "Puede ser que te guste estar donde pasan las cosas. ¿Te suena?", evidence_item_ids: [items[0], items[1]] },
       }),
       career_matching: () => ({
         recommendations: [pick(ids[3], "principal"), pick(ids[1], "principal"), pick(ids[2], "principal"), pick(ids[20], "descubrimiento")],
@@ -149,6 +151,9 @@ describe("pipeline del informe", () => {
     expect(report.discovery[0].careerId).toBe(ids[20]);
     expect(report.profile.summary).toBe("Te atrae crear.");
     expect(report.questions).toEqual(["¿Qué te atrae de armar cosas?"]);
+    expect(report.reading?.text).toContain("donde pasan las cosas");
+    expect(report.reading?.from).toHaveLength(2);
+    expect(report.profile).not.toHaveProperty("betweenLines");
     expect(report.engine.trace.every((t) => t.ok && t.model === "fake" && t.promptVersion)).toBe(true);
     // El informe con IA también tiene que poder guardarse en la cuenta.
     expect(ReportSchema.safeParse(report).success).toBe(true);

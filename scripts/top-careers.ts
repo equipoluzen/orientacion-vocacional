@@ -21,8 +21,15 @@ function answerFor(item: Item): Answer {
   switch (item.format) {
     case "likert":
       return { kind: "scale", value: 1 + Math.floor(rnd() * 5) };
-    case "bipolar":
-      return { kind: "scale", value: Math.floor(rnd() * 5) - 2 };
+    case "duel":
+      return { kind: "choice", optionIds: Array.from({ length: item.options.length / 2 }, (_, i) => item.options[i * 2 + (rnd() < 0.5 ? 0 : 1)].id) };
+    case "swipe":
+      return { kind: "choice", optionIds: item.options.filter(() => rnd() < 0.4).map((o) => o.id) };
+    case "tokens": {
+      const alloc: Record<string, number> = {};
+      for (let i = 0; i < item.total; i++) { const id = pick(item.options).id; alloc[id] = (alloc[id] ?? 0) + 1; }
+      return { kind: "tokens", alloc };
+    }
     case "open":
       return { kind: "skip" };
     case "multi": {

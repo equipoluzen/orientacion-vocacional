@@ -16,7 +16,11 @@ export const OnboardingSchema = z.object({
 });
 
 const AnswerSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("choice"), optionIds: z.array(z.string().max(20)).min(1).max(5) }),
+  z.object({ kind: z.literal("choice"), optionIds: z.array(z.string().max(20)).max(20) }), // vacío: dejó pasar todas las cartas
+  z.object({
+    kind: z.literal("tokens"),
+    alloc: z.record(z.string().max(20), z.number().int().min(0).max(20)).refine((r) => Object.keys(r).length <= 12, "demasiadas fichas"),
+  }),
   z.object({ kind: z.literal("scale"), value: z.number().int().min(-2).max(5) }),
   z.object({ kind: z.literal("text"), text: z.string().trim().min(1).max(800) }),
   z.object({ kind: z.literal("skip") }),

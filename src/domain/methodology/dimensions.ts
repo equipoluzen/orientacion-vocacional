@@ -9,7 +9,7 @@
  * Las facetas NO son etiquetas: una persona puede puntuar alto en muchas.
  */
 
-export const METHODOLOGY_VERSION = "0.4.1";
+export const METHODOLOGY_VERSION = "0.5.0";
 
 export const DIMENSIONS = [
   { id: "intereses", label: "Intereses", short: "Qué te atrae" },
@@ -110,11 +110,11 @@ export const INTEREST_FACETS = FACET_KEYS.filter(
 /** Evidencia mínima (ítems respondidos) por dimensión antes de poder cerrar. */
 export const COVERAGE_TARGET: Record<DimensionId, number> = {
   intereses: 6,
-  personalidad: 4,
-  habilidades: 3,
-  motivaciones: 3,
-  valores: 2,
-  estilo_vida: 2,
-  academicas: 2,
+  personalidad: 3,
+  habilidades: 2,
+  motivaciones: 2,
+  valores: 1,
+  estilo_vida: 1,
+  academicas: 1,
   contexto: 3,
 };

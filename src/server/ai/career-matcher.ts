@@ -69,7 +69,7 @@ export async function matchCareers(llm: LLM, input: MatchInput): Promise<LLMResu
       `Pasatiempos (no necesariamente vocacionales): ${p.hobbies.map((t) => t.label).join("; ") || "—"}`,
       `Tensiones: ${p.tensions.map((t) => `${t.label}: ${t.detail}`).join("; ") || "—"}`,
       `Contexto (no descartar por esto): ${Object.values(input.contextLabels).join("; ") || "—"}`,
-      `\n<respuestas>\n${input.digest.map((l) => `[${l.itemId}] ${l.prompt} → ${l.answer}`).join("\n")}\n</respuestas>`,
+      `\n<respuestas>\n${input.digest.map((l) => `[${l.itemId}] ${l.prompt} → ${l.short ?? l.answer}`).join("\n")}\n</respuestas>`,
       `\nCARRERAS CANDIDATAS (catálogo verificado; usá solo estos IDs):\n${input.candidates.map(candidateLine).join("\n")}`,
     ].join("\n"),
     matcherSchema(careerIds, itemIds),
@@ -107,7 +107,7 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
         .slice(0, 4)
         .map((e) => {
           const d = byItem.get(e.item_id)!;
-          return { itemId: e.item_id, prompt: d.prompt, answer: d.answer, note: s(e.note, 240) };
+          return { itemId: e.item_id, prompt: d.prompt, answer: d.short ?? d.answer, note: s(e.note, 240) };
         }),
       matchingInterests: r.matching_interests.slice(0, 5).map((x) => s(x, 80)),
       activities: r.activities.slice(0, 4).map((x) => s(x, 120)),
