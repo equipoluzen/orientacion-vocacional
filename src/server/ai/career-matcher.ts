@@ -1,8 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { CAREER_BY_ID, INSTITUTION_BY_ID } from "@/domain/catalog/catalog";
+import { CAREER_BY_ID } from "@/domain/catalog/catalog";
 import { STUDY_FIELDS } from "@/domain/catalog/study-fields";
-import { institutionsFor, pendingFor, type ScoredCareer } from "@/domain/matching/match";
+import { careerCore, institutionsFor, pendingFor, type ScoredCareer } from "@/domain/matching/match";
 import type { Context } from "@/domain/methodology/types";
 import type { DigestLine } from "@/domain/report/digest";
 import type { ExploratoryProfile, Recommendation } from "@/domain/report/types";
@@ -47,9 +47,8 @@ export type MatchInput = {
 };
 
 function candidateLine(s: ScoredCareer) {
-  const insts = s.career.institutionIds.map((id) => INSTITUTION_BY_ID.get(id)?.shortName).join(", ");
   const fields = s.career.fields.map((f) => FIELD_NAME.get(f)).join(" / ");
-  return `${s.career.id} · ${s.career.name} · áreas: ${fields} · se ofrece en: ${insts} · puntaje de referencia: ${s.score.toFixed(2)}`;
+  return `${s.career.id} · ${s.career.name} · áreas: ${fields} · referencia: ${s.score.toFixed(2)}`;
 }
 
 export async function matchCareers(llm: LLM, input: MatchInput): Promise<LLMResult<Recommendation[]>> {
@@ -91,8 +90,9 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
   const recs: Recommendation[] = [];
   for (const r of out.recommendations) {
     const career = CAREER_BY_ID.get(r.career_id);
-    if (!career || seen.has(career.id)) continue;
-    seen.add(career.id);
+    const core = career && careerCore(career.name);
+    if (!career || !core || seen.has(core)) continue;
+    seen.add(core);
     const principalCount = recs.filter((x) => x.kind === "principal").length;
     const discoveryCount = recs.length - principalCount;
     if (r.kind === "principal" ? principalCount >= 6 : discoveryCount >= 3) continue;

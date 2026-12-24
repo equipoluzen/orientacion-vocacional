@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import type { FacetKey } from "@/domain/methodology/dimensions";
 import type { Answer, Item, ResponseRecord } from "@/domain/methodology/types";
 import { requestNext } from "./engine-client";
-import { CARE_RESOURCES } from "./care-resources";
+import { CarePanel } from "./care-panel";
 import { AreasStep } from "./areas-step";
 import { FlowShell } from "./flow-shell";
 import { QuestionView } from "./question-view";
+import { Fresh } from "./fresh";
 import { loadSession, saveSession, type SessionState } from "./session";
 import { track } from "@/features/pilot/track";
 
@@ -24,6 +25,10 @@ function mood(overall: number) {
 }
 
 export function Runner() {
+  return <Fresh><RunnerSteps /></Fresh>;
+}
+
+function RunnerSteps() {
   const router = useRouter();
   const [session, setSession] = useState<SessionState | null>(null);
   const [item, setItem] = useState<Item | null>(null);
@@ -139,21 +144,9 @@ export function Runner() {
       )}
 
       {care && (
-        <div role="status" className="glass rise mb-8 rounded-[var(--radius-panel)] p-5">
-          <p className="text-[15px] leading-relaxed">
-            Gracias por contarnos. Si estás pasando un momento difícil, no tenés que atravesarlo solo o sola: hablalo con un
-            adulto de confianza o llamá gratis a estas líneas.
-          </p>
-          <ul className="mt-3 grid gap-1 text-[15px]">
-            {CARE_RESOURCES.map((r) => (
-              <li key={r.phone}>
-                <a href={`tel:${r.phone.replace(/\D/g, "")}`} className="font-semibold text-mint underline underline-offset-4">{r.phone}</a>{" "}
-                <span className="text-[var(--text-muted)]">{r.label}</span>
-              </li>
-            ))}
-          </ul>
+        <CarePanel className="mb-8">
           <Button variant="ghost" className="mt-2 px-0" onClick={() => setCare(false)}>Seguir</Button>
-        </div>
+        </CarePanel>
       )}
 
       {error && (

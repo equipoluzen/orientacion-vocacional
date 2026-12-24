@@ -109,7 +109,8 @@ export async function saveFinishedAssessment(
           question_version: r.itemVersion,
           generated_definition: r.generatedItem ?? null,
           answer: r.answer,
-          derived: r.derived ?? null,
+          // La marca de malestar no se guarda en la cuenta: solo sirve durante el recorrido.
+          derived: r.derived ? { signals: r.derived.signals, themes: r.derived.themes } : null,
         })),
       ),
     );

@@ -4,7 +4,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import type { AITrace } from "@/domain/report/types";
 import { aiEnabled, env } from "../env";
-import { stripRefs } from "./clean";
+import { deepVoseo, stripRefs } from "./clean";
 import type { Prompt } from "./prompts";
 
 /**
@@ -18,8 +18,9 @@ import type { Prompt } from "./prompts";
  * - Toda salida se valida con Zod.
  * - Cada llamada devuelve una traza (tarea, modelo, versión de prompt).
  * - Si se alcanza el límite por minuto del plan gratuito (HTTP 429) se espera lo
- *   que indique el proveedor y se reintenta (hasta 3 intentos). Si el pedido es
- *   más grande que el límite, no se reintenta. Si falla, devuelve data = null y el
+ *   que indique el proveedor y se reintenta. Los límites de Groq son por modelo: se
+ *   sigue primero con el otro modelo (razonamiento ↔ rápido), y recién después se espera.
+ *   Si el pedido es más grande que el límite, no se reintenta. Si falla, devuelve data = null y el
  *   llamador usa su respaldo.
  */
 export type Tier = "reasoning" | "fast" | "planner";
@@ -40,7 +41,7 @@ function modelFor(tier: Tier) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const ATTEMPTS = 3;
+const ATTEMPTS = 4;
 /**
  * Tope de salida por tarea. Groq corta en 1024 tokens si no se indica nada, y eso
  * dejaba incompleta la elección de carreras. A la vez, el tope cuenta para el límite
@@ -66,7 +67,10 @@ export function tooLarge(message: string): boolean {
 
 export const providerLLM: LLM = {
   async run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts: { timeoutMs?: number } = {}): Promise<LLMResult<T>> {
-    const { model, effort } = modelFor(prompt.tier);
+    const { model: main, effort } = modelFor(prompt.tier);
+    const other = prompt.tier === "reasoning" ? env.AI_MODEL_FAST : env.AI_MODEL_REASONING;
+    const models = prompt.tier !== "planner" && other !== main ? [main, other] : [main];
+    let model = main;
     const trace: AITrace = { task: prompt.id, model, promptVersion: prompt.version, ok: false };
     if (!aiEnabled) return { data: null, trace };
     client ??= new OpenAI({ apiKey: env.AI_API_KEY, baseURL: env.AI_BASE_URL, maxRetries: 0 });
@@ -75,6 +79,8 @@ export const providerLLM: LLM = {
     const format = zodTextFormat(schema, prompt.id.replace(/[^a-z_]/gi, "_"));
 
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      model = models[attempt % models.length];
+      trace.model = model;
       try {
         const res = await client.chat.completions.create(
           {
@@ -99,13 +105,14 @@ export const providerLLM: LLM = {
         if (!raw) return { data: null, trace };
         const parsed = schema.safeParse(JSON.parse(raw));
         if (!parsed.success) return { data: null, trace };
-        return { data: stripRefs(parsed.data), trace: { ...trace, ok: true } };
+        return { data: deepVoseo(stripRefs(parsed.data)), trace: { ...trace, ok: true } };
       } catch (err) {
         const apiErr = err instanceof OpenAI.APIError ? err : null;
         const status = apiErr?.status;
         const message = err instanceof Error ? err.message : String(err);
         if (status === 429 && attempt < ATTEMPTS - 1 && !tooLarge(message)) {
-          await sleep(retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
+          // Al terminar la vuelta de modelos (todos ocupados) recién se espera.
+          if (attempt % models.length === models.length - 1) await sleep(retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
           continue;
         }
         console.error(`[ai] ${prompt.id} failed:`, status ?? "", message);

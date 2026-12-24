@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Onboarding as OnboardingData } from "@/domain/methodology/types";
 import { ChoiceChip, FlowShell } from "./flow-shell";
+import { Fresh } from "./fresh";
 import { saveSession } from "./session";
 import { STATIC_MODE } from "./engine-client";
 import { isMinor, PILOT_CONSENT } from "@/domain/consent";
@@ -18,6 +19,10 @@ const ANIOS = [["3", "3.º"], ["4", "4.º"], ["5", "5.º"], ["6", "6.º"], ["egr
 const ZONAS = [["caba", "CABA"], ["gba_norte", "GBA Norte"], ["gba_oeste", "GBA Oeste"], ["gba_sur", "GBA Sur"], ["otra", "Otra zona"]] as const;
 
 export function Onboarding() {
+  return <Fresh><OnboardingForm /></Fresh>;
+}
+
+function OnboardingForm() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [edad, setEdad] = useState<OnboardingData["edad"]>();

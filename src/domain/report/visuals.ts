@@ -6,7 +6,7 @@
 import { FACETS, INTEREST_FACETS, type FacetKey } from "../methodology/dimensions";
 import { interpret, resolveItem, topFacets, type Profile } from "../methodology/profile";
 import type { Onboarding, ResponseRecord } from "../methodology/types";
-import { wellbeingHint } from "../wellbeing";
+import { isSensitive } from "../wellbeing";
 
 /** Eje x: personas (-1) … cosas y sistemas (1). Eje y: resolver y ordenar (-1) … imaginar (1). Ubicación editorial. */
 export const MAP_PLACES: Partial<Record<FacetKey, { x: number; y: number; name: string }>> = {
@@ -79,7 +79,7 @@ export type CloudWord = { text: string; weight: number; own: boolean };
 export function wordCloud(p: Profile, responses: ResponseRecord[]): CloudWord[] {
   const own = new Map<string, { text: string; n: number }>();
   for (const r of responses) {
-    if (r.answer.kind !== "text" || wellbeingHint(r.answer.text)) continue;
+    if (r.answer.kind !== "text" || isSensitive(r)) continue;
     for (const w of new Set(r.answer.text.toLowerCase().match(/\p{L}{4,18}/gu) ?? [])) {
       const key = plain(w);
       if (STOP.has(key)) continue;

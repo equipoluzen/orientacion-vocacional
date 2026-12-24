@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Horizon } from "@/components/ui/horizon";
 import type { Report } from "@/domain/report/types";
+import { isSensitive } from "@/domain/wellbeing";
+import { CarePanel } from "@/features/assessment/care-panel";
+import { Fresh } from "@/features/assessment/fresh";
 import { clearSession, loadSession, patchSession } from "@/features/assessment/session";
 import { requestReport, STATIC_MODE } from "@/features/assessment/engine-client";
 import { useFavorites } from "@/features/account/favorites";
@@ -31,7 +34,9 @@ function reportOnce(s: Parameters<typeof requestReport>[0] & { runId?: string; s
   const runKey = s.runId ?? String(s.startedAt ?? "");
   if (!inflight || inflight.runKey !== runKey) {
     const promise = requestReport(s).then((data) => {
-      patchSession({ report: data });
+      // Si mientras tanto arrancó otra persona en esta pestaña, el informe no es suyo.
+      const now = loadSession();
+      if ((now?.runId ?? String(now?.startedAt ?? "")) === runKey) patchSession({ report: data });
       track("report", { meta: { mode: data.engine.mode } });
       return data;
     });
@@ -46,10 +51,15 @@ function reportOnce(s: Parameters<typeof requestReport>[0] & { runId?: string; s
 
 /** Informe recién generado (visitante o con cuenta). */
 export function ReportView() {
+  return <Fresh><SessionReport /></Fresh>;
+}
+
+function SessionReport() {
   const router = useRouter();
   const [report, setReport] = useState<Report | null>(null);
   const [stage, setStage] = useState(0);
   const [error, setError] = useState(false);
+  const [care, setCare] = useState(false);
   const [me] = useMe();
   const favorites = useFavorites(me);
 
@@ -59,9 +69,10 @@ export function ReportView() {
       router.replace(s ? "/explorar/test" : "/explorar");
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- dato leído de sessionStorage al montar
+    setCare(s.responses.some(isSensitive));
     // Ya generado en esta pestaña (recarga, vuelta del login): no se vuelve a llamar a la IA.
     if (s.report) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- dato leído de sessionStorage al montar
       setReport(s.report);
       return;
     }
@@ -112,6 +123,7 @@ export function ReportView() {
       favorites={STATIC_MODE ? undefined : favorites}
       footer={
         <>
+          {care && <CarePanel className="mb-12" />}
           {!STATIC_MODE && <SavePanel me={me} report={report} onSaved={favorites.syncSessionToAccount} />}
           {!STATIC_MODE && <PilotSurvey />}
           <nav className="no-print mt-16 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">

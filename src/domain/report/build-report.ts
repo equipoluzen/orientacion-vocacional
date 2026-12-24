@@ -2,6 +2,7 @@
  * Informe base (sin IA). Es el respaldo cuando la IA no está disponible y la
  * estructura sobre la que la IA trabaja cuando sí lo está.
  */
+import { isSensitive } from "../wellbeing";
 import { CATALOG_VERSION } from "../catalog/catalog";
 import { DIMENSIONS, FACETS, METHODOLOGY_VERSION } from "../methodology/dimensions";
 import { buildProfile, resolveItem, topFacets, type Profile } from "../methodology/profile";
@@ -62,7 +63,7 @@ export function deterministicProfile(p: Profile): ExploratoryProfile {
 export function echoesOf(responses: ResponseRecord[]): { prompt: string; text: string }[] {
   const out: { prompt: string; text: string }[] = [];
   for (const r of responses) {
-    if (r.answer.kind !== "text" || r.answer.text.trim().length < 12) continue;
+    if (r.answer.kind !== "text" || r.answer.text.trim().length < 12 || isSensitive(r)) continue;
     const item = resolveItem(r);
     if (!item) continue;
     const prompt = item.format === "open" && item.stem ? item.stem : item.prompt;

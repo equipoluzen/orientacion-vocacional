@@ -4,6 +4,7 @@ import { DIMENSIONS, FACET_KEYS, FACETS, isFacetKey, type DimensionId, type Face
 import type { Candidate } from "@/domain/methodology/engine";
 import type { Item, Signals } from "@/domain/methodology/types";
 import { itemText } from "@/domain/methodology/profile";
+import { QUESTION_BANK } from "@/domain/methodology/question-bank";
 import type { DigestLine } from "@/domain/report/digest";
 import type { LLM, LLMResult } from "./llm";
 import { PROMPTS } from "./prompts";
@@ -95,6 +96,18 @@ function visiblePrompt(text: string): string | null {
   return /(\?|…|\.\.\.)["”»)]?$/.test(t) ? t : null;
 }
 
+const words = (t: string) => new Set(t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-zñ]{4,}/g) ?? []);
+
+/** La pregunta del banco que la IA está copiando con otras palabras, si la hay. */
+function bankTwin(prompt: string): Item | undefined {
+  const a = words(prompt);
+  return QUESTION_BANK.find((item) => {
+    const b = words("prompt" in item ? item.prompt : "");
+    const shared = [...a].filter((w) => b.has(w)).length;
+    return shared >= 3 && shared / Math.min(a.size, b.size) >= 0.6;
+  });
+}
+
 /** Exportada para tests: valida la decisión de la IA y la convierte en un Item. */
 export function toItem(out: PlannerOut, input: Pick<PlanInput, "candidates" | "nextGenIndex" | "allowOpen">): Item | null {
   if (out.action === "bank") {
@@ -103,6 +116,9 @@ export function toItem(out: PlannerOut, input: Pick<PlanInput, "candidates" | "n
   const q = out.question;
   const prompt = q && visiblePrompt(q.prompt);
   if (!q || !prompt) return null;
+  // Si reescribió una del banco, va la original (sus opciones están pensadas y probadas) o ninguna si ya se hizo.
+  const twin = bankTwin(prompt);
+  if (twin) return input.candidates.find((c) => c.item.id === twin.id)?.item ?? null;
   if (q.format === "open" && !input.allowOpen) return null;
   const base = {
     id: `gen-${input.nextGenIndex}`,

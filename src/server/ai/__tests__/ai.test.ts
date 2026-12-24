@@ -13,7 +13,7 @@ import { buildAIReport } from "../pipeline";
 import { ReportSchema } from "@/domain/report/schema";
 import { matcherSchema, toRecommendations } from "../career-matcher";
 import { plannerSchema, toItem } from "../question-planner";
-import { stripRefs } from "../clean";
+import { capWords, stripRefs, toVoseo } from "../clean";
 
 const base: Onboarding = { edad: "17", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
 
@@ -47,6 +47,17 @@ function fakeLLM(handlers: Record<string, (schema: z.ZodType<unknown>) => unknow
     },
   };
 }
+
+describe("textos de la IA", () => {
+  it("pasa a voseo sin tocar citas ni sustantivos", () => {
+    expect(toVoseo("Tú puedes armar algo; si armas bandas, sueles cantar.")).toBe("Vos podés armar algo; si armás bandas, solés cantar.");
+    expect(toVoseo("Contaste «tienes que venir» y hablaste de las armas.")).toBe("Contaste «tienes que venir» y hablaste de las armas.");
+  });
+  it("acorta por oración completa", () => {
+    expect(capWords("Uno dos tres.\n\nCuatro cinco. Seis siete ocho.", 5)).toBe("Uno dos tres. Cuatro cinco.");
+    expect(capWords("Una sola oración larga que pasa el máximo.", 3)).toBe("Una sola oración larga que pasa el máximo.");
+  });
+});
 
 describe("C · matching con IA", () => {
   const responses = walk();
@@ -133,6 +144,7 @@ describe("códigos internos en los textos", () => {
   it("los quita de las frases y respeta los campos que son un código", () => {
     expect(stripRefs({ detail: "Te engancha filmar (op-relato) y contar (op-casa, gen-2).", evidence_item_ids: ["op-relato"], n: null }))
       .toEqual({ detail: "Te engancha filmar y contar.", evidence_item_ids: ["op-relato"], n: null });
+    expect(stripRefs("Te gusta el fogón (int\u2011isla) y filmar («Filmar a mis amigos», op-relato).")).toBe("Te gusta el fogón y filmar («Filmar a mis amigos»).");
     expect(stripRefs("Trabajo en equipo (por ejemplo, en el colegio)")).toBe("Trabajo en equipo (por ejemplo, en el colegio)");
   });
 });
@@ -149,7 +161,7 @@ describe("pipeline del informe", () => {
   it("con IA usa sus elecciones y registra modelo y versión de prompt", async () => {
     const responses = walk();
     const profile = buildProfile(responses, base);
-    const ids = selectCandidates(profile).map((c) => c.career.id);
+    const ids = selectCandidates(profile, 26).map((c) => c.career.id);
     const items = digest(responses).map((d) => d.itemId);
     const pick = (id: string, kind: "principal" | "descubrimiento") => ({
       career_id: id, kind, level: kind === "principal" ? "clara" : "exploratoria", why: "Se conecta con lo que contaste.",

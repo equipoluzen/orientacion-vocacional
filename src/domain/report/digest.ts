@@ -5,6 +5,7 @@
 import { FACETS } from "../methodology/dimensions";
 import { interpret, itemText, resolveItem, type Profile } from "../methodology/profile";
 import type { ResponseRecord } from "../methodology/types";
+import { isSensitive } from "../wellbeing";
 
 export type DigestLine = { itemId: string; dimension: string; prompt: string; answer: string; short?: string };
 
@@ -12,7 +13,7 @@ export function digest(responses: ResponseRecord[]): DigestLine[] {
   const out: DigestLine[] = [];
   for (const r of responses) {
     const item = resolveItem(r);
-    if (!item || r.answer.kind === "skip") continue;
+    if (!item || r.answer.kind === "skip" || isSensitive(r)) continue;
     let answer = "";
     let short: string | undefined; // para mostrar en el informe: sin lo que dejó pasar
     if (r.answer.kind === "text") answer = `«${r.answer.text}»`;

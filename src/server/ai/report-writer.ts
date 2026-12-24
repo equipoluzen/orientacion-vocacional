@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Report } from "@/domain/report/types";
 import type { LLM, LLMResult } from "./llm";
+import { capWords } from "./clean";
 import { PROMPTS } from "./prompts";
 
 /** D · REPORT GENERATOR (IA): solo redacta a partir del informe estructurado. */
@@ -24,7 +25,7 @@ export async function writeReportTexts(
   if (!res.data) return res;
   return {
     data: {
-      narrative: res.data.narrative.slice(0, 1200),
+      narrative: capWords(res.data.narrative, 85).slice(0, 1200),
       questions: res.data.questions.map((q) => q.trim().slice(0, 200)).filter(Boolean).slice(0, 4),
       closing: res.data.closing.slice(0, 400),
     },

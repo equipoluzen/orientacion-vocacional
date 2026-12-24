@@ -33,7 +33,7 @@ export const STUDY_FIELDS: StudyField[] = [
   { id: "diseno_grafico", name: "Diseño gráfico y comunicación visual", summary: "Identidad, tipografía, editorial e interfaces: comunicar ideas a través de lo visual.",
     profile: { "int.arte_diseno": 1, "mod.crear": 0.8, "hab.visual": 1, "int.comunicacion": 0.5, "hab.digital": 0.5, "acad.practica": 0.6 } },
   { id: "audiovisual", name: "Imagen, sonido y producción audiovisual", summary: "Cine, video, sonido y música para medios: narrar con imágenes y sonido.",
-    profile: { "int.arte_diseno": 0.9, "int.comunicacion": 0.8, "int.musica": 0.4, "mod.crear": 0.9, "mot.expresion": 0.8, "hab.visual": 0.6, "hab.digital": 0.5, "vida.flexible": 0.5, "pref.equipo": 0.4 } },
+    profile: { "int.arte_diseno": 0.9, "int.comunicacion": 0.8, "int.musica": 0.15, "mod.crear": 0.9, "mot.expresion": 0.8, "hab.visual": 0.6, "hab.digital": 0.5, "vida.flexible": 0.5, "pref.equipo": 0.4 } },
   { id: "diseno_industrial", name: "Diseño industrial y de producto", summary: "Diseñar objetos y productos que resuelvan problemas: forma, materiales y fabricación.",
     profile: { "int.arte_diseno": 0.7, "int.ingenieria": 0.6, "mod.crear": 0.8, "mod.construir": 0.7, "hab.visual": 0.8, "hab.manual": 0.5, "acad.practica": 0.7 } },
   { id: "arquitectura", name: "Arquitectura y urbanismo", summary: "Proyectar espacios, edificios y ciudades combinando técnica, arte y vida social.",

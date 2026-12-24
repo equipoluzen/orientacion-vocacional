@@ -40,7 +40,8 @@ function affinity(field: StudyField, p: Profile, dims: DimensionId[]) {
     const f = p.facets[k];
     const c = w * f.score * (0.5 + 0.5 * f.confidence);
     num += c;
-    den += Math.abs(w);
+    // Lo que todavía no se preguntó pesa la mitad: no saber algo no es lo mismo que no encajar.
+    den += Math.abs(w) * (f.evidence.length ? 1 : 0.5);
     contrib.push({ facet: k, label: FACETS[k].label, weight: c });
   }
   return { value: den ? num / den : 0, contrib };
@@ -51,15 +52,38 @@ export function fieldAffinities(p: Profile): Map<string, FieldAffinity> {
   for (const field of STUDY_FIELDS) {
     const per = affinity(field, p, PERSONAL);
     const aca = affinity(field, p, ACADEMIC);
+    // El interés central del campo pesa aparte: compartir habilidades no alcanza para que un campo sea afín.
+    const interests = (Object.entries(field.profile) as [FacetKey, number][])
+      .filter(([k]) => FACETS[k].dimension === "intereses").sort((a, b) => b[1] - a[1]);
+    const cores = interests.filter(([, w], i) => i === 0 || w >= 0.75);
+    const core = cores.reduce((s, [k]) => s + p.facets[k].score, 0) / cores.length;
+    // Un campo que reúne dos intereses fuertes a la vez (contar + imagen → audiovisual) es más específico que uno solo.
+    const joined = cores.length > 1 && cores.every(([k]) => p.facets[k].score >= 0.35) ? 0.08 : 0;
     out.set(field.id, {
       field,
       personal: per.value,
       academic: aca.value,
-      combined: 0.65 * per.value + 0.35 * aca.value,
+      combined: 0.8 * (0.65 * per.value + 0.35 * aca.value) + 0.2 * core + joined,
       contributions: [...per.contrib, ...aca.contrib],
     });
   }
   return out;
+}
+
+/**
+ * Dentro de un área todas las carreras puntúan igual. Para desempatar, primero las más representativas
+ * (criterio editorial, no de calidad): así Veterinaria o Abogacía no quedan detrás de una opción muy puntual.
+ */
+const REPRESENTATIVE = /^(Abogacía|Administración de Empresas|Agronomía|Arquitectura|Artes|Artes Escénicas|Ciencia Política|Ciencias Ambientales|Ciencias Biológicas|Ciencias de la Comunicación|Ciencias de la Educación|Ciencias Físicas|Ciencias Matemáticas|Ciencias de Datos|Comercialización|Comunicación Audiovisual|Contador Público|Desarrollo de Software|Desarrollo de Videojuegos|Dirección Cinematográfica|Diseño Gráfico|Diseño de Imagen y Sonido|Diseño de Indumentaria|Diseño Industrial|Economía|Educación Física|Enfermería|Gastronomía|Historia|Ingeniería (Civil|Electrónica|Industrial|Mecánica|Química|en Informática|en Sistemas de Información)|Inteligencia Artificial|Kinesiología y Fisiatría|Letras|Medicina|Música|Nutrición|Obstetricia|Producción Musical|Psicología|Publicidad|Relaciones Internacionales|Sociología|Terapia Ocupacional|Trabajo Social|Traductorado Público|Turismo|Veterinaria)$/;
+
+/** Opciones muy puntuales: están en el catálogo y pueden ser un descubrimiento, no una principal del informe sin IA. */
+const NICHE = /^(Calígrafo|Martillero|Carrera corta|.*(Ceremonial|Óptica|Podología|Cosmetología|Geológicas|Geologógicas|Florihortícola|Gestión Universitaria|Hemoterapia))/;
+
+/** Lo que distingue a una carrera, sin el tipo de título: "Tecnicatura en Artes Escénicas" y "Artes Escénicas" son la misma puerta. */
+export function careerCore(name: string): string {
+  const words = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]{4,}/g) ?? [];
+  const core = [...new Set(words)].filter((w) => !/^(licenciatura|tecnicatura|universitari[ao]|integral|management|carrera|corta)$/.test(w));
+  return core.sort().join(" ") || name;
 }
 
 export type ScoredCareer = { career: Career; score: number; bestField: FieldAffinity };
@@ -70,9 +94,11 @@ export function scoreCareers(p: Profile): ScoredCareer[] {
     .map((career) => {
       const fields = career.fields.map((f) => fa.get(f)).filter(Boolean) as FieldAffinity[];
       const bestField = fields.sort((a, b) => b.combined - a.combined)[0];
-      // Varias áreas afines a la vez suman un poco (carreras "puente").
-      const second = fields[1]?.combined ?? 0;
-      const score = (bestField?.combined ?? -1) + Math.max(0, second) * 0.25;
+      // Una carrera "puente" vale por todas sus áreas: si solo una es afín, queda detrás de la que es de esa área.
+      const mean = fields.reduce((s, f) => s + f.combined, 0) / (fields.length || 1);
+      // A igual afinidad, primero las representativas y las que se ofrecen en más lugares.
+      const offers = Math.min(5, programsOf(career.id).length) * 0.002 + (REPRESENTATIVE.test(career.name) ? 0.03 : 0);
+      const score = bestField ? 0.8 * bestField.combined + 0.2 * mean + offers : -1;
       return { career, score, bestField };
     })
     .filter((s) => s.bestField)
@@ -106,6 +132,19 @@ export function levelOf(x: number): AffinityLevel {
   if (x >= 0.25) return "clara";
   if (x >= 0.12) return "posible";
   return "exploratoria";
+}
+
+const LEVELS: AffinityLevel[] = ["muy_marcada", "clara", "posible", "exploratoria"];
+
+/** El nivel sirve para comparar: como mucho dos "muy marcadas" y dos "claras"; el resto baja un escalón. */
+function capLevels(recs: Recommendation[]): Recommendation[] {
+  const used = new Map<AffinityLevel, number>();
+  return recs.map((r) => {
+    let level = r.level;
+    while ((level === "muy_marcada" || level === "clara") && (used.get(level) ?? 0) >= 2) level = LEVELS[LEVELS.indexOf(level) + 1];
+    used.set(level, (used.get(level) ?? 0) + 1);
+    return { ...r, level };
+  });
 }
 
 /** Instituciones verificadas donde se ofrece la carrera + compatibilidad práctica (nunca excluye). */
@@ -194,14 +233,18 @@ export function deterministicRecommendations(
   responses: ResponseRecord[],
   onboarding: Onboarding,
 ): { principal: Recommendation[]; discovery: Recommendation[] } {
-  const ranked = scoreCareers(p);
+  // Los profesorados son para quien se engancha con enseñar: si no, repiten la disciplina y tapan otras opciones.
+  const teaches = p.facets["int.educacion"].score > 0.3;
+  const all = scoreCareers(p);
+  const ranked = teaches ? all : all.filter((s) => !s.career.levels.includes("profesorado"));
   const fieldCount = new Map<string, number>();
   const principal: ScoredCareer[] = [];
   for (const s of ranked) {
     if (principal.length >= 6) break;
+    if (NICHE.test(s.career.name) || principal.some((x) => careerCore(x.career.name) === careerCore(s.career.name))) continue;
     const f = s.bestField.field.id;
-    // Variedad: 2 por campo; 3 en el más afín, para que no lo ocupen solo carreras "puente".
-    if ((fieldCount.get(f) ?? 0) >= (f === ranked[0].bestField.field.id ? 3 : 2)) continue;
+    // Variedad: hasta 2 por campo.
+    if ((fieldCount.get(f) ?? 0) >= 2) continue;
     fieldCount.set(f, (fieldCount.get(f) ?? 0) + 1);
     principal.push(s);
   }
@@ -214,6 +257,7 @@ export function deterministicRecommendations(
       .map((f) => f.key),
   );
   const known = new Set(onboarding.areasConocidas);
+  const discoveryFields = new Set<string>();
   const discovery = ranked
     .filter((s) => !principal.includes(s) && !principal.some((x) => x.bestField.field.id === s.bestField.field.id))
     .filter((s) => {
@@ -223,6 +267,7 @@ export function deterministicRecommendations(
       if (dom && (topInterests.has(dom) || known.has(dom))) return false;
       return s.bestField.contributions.filter((c) => c.weight > 0.05 && FACETS[c.facet].dimension !== "intereses").length >= 2;
     })
+    .filter((s) => !discoveryFields.has(s.bestField.field.id) && discoveryFields.add(s.bestField.field.id))
     .slice(0, 2);
 
   const toRec = (s: ScoredCareer, kind: Recommendation["kind"]): Recommendation => {
@@ -252,5 +297,5 @@ export function deterministicRecommendations(
     };
   };
 
-  return { principal: principal.map((s) => toRec(s, "principal")), discovery: discovery.map((s) => toRec(s, "descubrimiento")) };
+  return { principal: capLevels(principal.map((s) => toRec(s, "principal"))), discovery: discovery.map((s) => toRec(s, "descubrimiento")) };
 }

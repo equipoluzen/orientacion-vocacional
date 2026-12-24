@@ -59,7 +59,7 @@ export const ResponseSchema = z.object({
   itemId: z.string().max(40),
   itemVersion: z.number().int().positive(),
   answer: AnswerSchema,
-  derived: z.object({ signals, themes: z.array(z.string().max(80)).max(5) }).optional(),
+  derived: z.object({ signals, themes: z.array(z.string().max(80)).max(5), wellbeing: z.boolean().optional() }).optional(),
   generatedItem: GeneratedItemSchema.optional(),
 });
 

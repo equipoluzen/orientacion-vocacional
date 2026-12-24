@@ -90,7 +90,7 @@ export type ResponseRecord = {
   itemVersion: number;
   answer: Answer;
   /** Señales extraídas por IA de una respuesta abierta (validadas en servidor). */
-  derived?: { signals: Signals; themes: string[] };
+  derived?: { signals: Signals; themes: string[]; wellbeing?: boolean };
   /** Ítems generados por IA viajan con su definición para poder interpretarse luego. */
   generatedItem?: Item;
 };
