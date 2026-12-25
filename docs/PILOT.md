@@ -6,7 +6,7 @@ En el piloto **no hay cuentas de estudiantes** (`STUDENT_ACCOUNTS=0`, ver D29): 
 
 ## Antes
 
-1. **Corridas internas (10–15)** con la IA activa: completar el test con perfiles distintos y leer los informes. Revisar que las preguntas generadas tengan sentido, que las carreras sean razonables y que el informe tarde menos de ~60 s. Ajustar prompts si hace falta (`src/server/ai/prompts.ts`, subir la versión).
+1. **Corridas internas (10–15)** con la IA activa: completar el test con perfiles distintos y leer los informes. Revisar que el orden de las preguntas tenga sentido, que las carreras sean razonables y que el informe tarde menos de ~60 s. Ajustar prompts si hace falta (`src/server/ai/prompts.ts`, subir la versión).
 2. **Claves por grupo**: una por curso o colegio en `PILOT_CODES` (`colegio-a-5to:faro-23,…`). La cohorte permite comparar grupos en las métricas. Claves cortas y fáciles de dictar.
 3. **Consentimiento**:
    - En la app: con clave de piloto, el último paso del onboarding avisa qué se mide y, para menores de 18, pide confirmar que un adulto responsable lo sabe.

@@ -12,7 +12,7 @@ import type { Prompt } from "../prompts";
 import { buildAIReport } from "../pipeline";
 import { ReportSchema } from "@/domain/report/schema";
 import { matcherSchema, toRecommendations } from "../career-matcher";
-import { plannerSchema, toItem } from "../question-planner";
+import { planNextQuestion, plannerSchema } from "../question-planner";
 import { capWords, stripRefs, toVoseo } from "../clean";
 
 const base: Onboarding = { edad: "17", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
@@ -21,7 +21,7 @@ const base: Onboarding = { edad: "17", anio: "5", zona: "caba", areasConocidas: 
 function walk(n = 24): ResponseRecord[] {
   const out: ResponseRecord[] = [];
   for (let i = 0; i < n; i++) {
-    const { step } = nextStep(out, base, { allowOpen: false, canGenerate: false });
+    const { step } = nextStep(out, base, { allowOpen: false, aiPicks: false });
     if (step.type !== "item") break;
     const it: Item = step.item;
     const answer: Answer =
@@ -93,50 +93,44 @@ describe("C · matching con IA", () => {
 
 describe("B · planificador de preguntas", () => {
   const candidates = QUESTION_BANK.slice(5, 10).map((item) => ({ item, score: 1, reason: "test" }));
-  const schema = plannerSchema(candidates.map((c) => c.item.id) as [string, ...string[]]);
+  const input = { candidates, focus: [], gaps: [], recent: [], askedPrompts: [], facets: "" };
+  const plan = (out: unknown) => planNextQuestion(fakeLLM({ question_planner: () => out }), input);
 
-  it("convierte una pregunta generada válida en un ítem con señales acotadas", () => {
-    const out = schema.parse({
-      action: "generate", item_id: null, rationale: "profundizar",
-      question: {
-        format: "scenario", dimension: "intereses", prompt: "Te invitan a un hackatón de una semana. ¿Qué rol tomás?",
-        probes: ["int.tecnologia"],
-        options: [
-          { label: "Programo", signals: [{ facet: "int.tecnologia", weight: 9 }] },
-          { label: "Diseño la experiencia", signals: [{ facet: "int.arte_diseno", weight: 1 }] },
-          { label: "Presento el proyecto", signals: [{ facet: "mod.persuadir", weight: 1 }] },
-        ],
-      },
-    });
-    const item = toItem(out, { candidates, nextGenIndex: 1, allowOpen: true });
-    expect(item?.id).toBe("gen-1");
-    expect(item && "options" in item && item.options[0].signals?.["int.tecnologia"]).toBe(1.5);
+  it("devuelve la pregunta del banco tal cual, sin la nota interna de la IA", async () => {
+    const res = await plan({ rationale: "El estudiante mencionó algo", item_id: candidates[2].item.id });
+    expect(res.data?.item).toBe(candidates[2].item);
+    expect(res.data?.reason).toBe("test");
   });
 
-  it("nunca muestra el razonamiento interno de la IA como pregunta", () => {
-    const ask = (prompt: string) => toItem(schema.parse({
-      action: "generate", item_id: null, rationale: "nota",
-      question: { format: "open", dimension: "valores", prompt, probes: [], options: [] },
-    }), { candidates, nextGenIndex: 1, allowOpen: true });
-    // Caso real del piloto (23/12/2026).
-    expect(ask("Reforzando la señal de int.sociales y val.equidad. El estudiante mencionó 'una biblioteca'. ¿Qué hacés?")).toBeNull();
-    expect(ask("Esta pregunta profundiza en cómo reacciona ante problemas concretos")).toBeNull();
-    expect(ask("Exploro si prefiere la acción directa o acompañar")).toBeNull();
-    expect(ask("Dijiste «editarlo hasta que quede». ¿Cómo sabés que ya está?")?.prompt).toContain("¿Cómo sabés");
-    expect(ask("Lo que más me cuesta soltar es…")).not.toBeNull();
+  it("la IA no puede escribir preguntas ni elegir una que no se le ofreció", async () => {
+    const schema = plannerSchema(candidates.map((c) => c.item.id) as [string, ...string[]]);
+    expect(Object.keys(schema.shape)).toEqual(["rationale", "item_id"]);
+    expect((await plan({ rationale: "", item_id: "gen-1" })).data).toBeNull();
+    expect((await plan({ rationale: "", item_id: QUESTION_BANK[0].id })).data).toBeNull();
+    expect((await plan({ rationale: "", item_id: null, question: { prompt: "¿Algo de la puntuable?" } })).data).toBeNull();
   });
 
-  it("descarta preguntas mal formadas y abiertas sin consentimiento", () => {
-    const tooFew = schema.parse({
-      action: "generate", item_id: null, rationale: "",
-      question: { format: "single", dimension: "valores", prompt: "¿Qué preferís hacer los fines de semana?", probes: [], options: [{ label: "A", signals: [] }] },
-    });
-    expect(toItem(tooFew, { candidates, nextGenIndex: 1, allowOpen: true })).toBeNull();
-    const open = schema.parse({
-      action: "generate", item_id: null, rationale: "",
-      question: { format: "open", dimension: "valores", prompt: "¿Qué problema te gustaría resolver?", probes: [], options: [] },
-    });
-    expect(toItem(open, { candidates, nextGenIndex: 1, allowOpen: false })).toBeNull();
+  it("un recorrido con IA eligiendo cualquier candidata termina, sin repetir y solo con preguntas del banco", () => {
+    for (let pick = 0; pick < 10; pick++) {
+      const rs: ResponseRecord[] = [];
+      let plans = 0;
+      for (;;) {
+        const { step } = nextStep(rs, base, { allowOpen: true, aiPicks: true });
+        if (step.type === "done") break;
+        if (step.type === "plan") plans++;
+        const it = step.type === "plan" ? step.candidates[Math.min(pick, step.candidates.length - 1)].item : step.item;
+        expect(it.generated).toBeFalsy();
+        const answer: Answer = it.format === "open" ? { kind: "text", text: "Me gusta armar cosas" }
+          : it.format === "tokens" ? { kind: "tokens", alloc: { [it.options[0].id]: it.total } }
+          : "options" in it ? { kind: "choice", optionIds: [it.options[0].id] } : { kind: "skip" };
+        rs.push({ itemId: it.id, itemVersion: it.version, answer });
+      }
+      expect(new Set(rs.map((r) => r.itemId)).size).toBe(rs.length);
+      expect(rs.length).toBeGreaterThanOrEqual(14);
+      expect(rs.length).toBeLessThanOrEqual(26);
+      expect(plans).toBeGreaterThan(0);
+      expect(plans).toBeLessThanOrEqual(12);
+    }
   });
 });
 

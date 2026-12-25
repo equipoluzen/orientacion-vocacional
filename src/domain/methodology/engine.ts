@@ -8,8 +8,8 @@
  *  - decide cuándo hay información suficiente para terminar.
  *
  * En los puntos de control devuelve `plan`: el servidor consulta a la IA
- * (server/ai/question-planner.ts), que puede elegir otra pregunta del banco o
- * formular una nueva. Si la IA no está disponible o falla, se usa `fallback`.
+ * (server/ai/question-planner.ts), que puede elegir otra pregunta del
+ * banco (nunca escribe una nueva). Si la IA no está disponible o falla, se usa `fallback`.
  */
 import { FACETS, type DimensionId, type FacetKey } from "./dimensions";
 import { HOBBY_PREFIX, hobbyItem } from "./hobby";
@@ -19,7 +19,7 @@ import type { Item, Onboarding, Requirement, ResponseRecord } from "./types";
 
 // requiredOpen 3 (v0.3): con IA, al menos tres momentos para decir las cosas con palabras propias.
 // v0.5: cada juego junta varias respuestas en un gesto, así que el recorrido es más corto (antes 18–40).
-export const LIMITS = { min: 14, max: 26, maxGenerated: 5, maxOpen: 5, requiredOpen: 3, hobbyProbes: 2 };
+export const LIMITS = { min: 14, max: 26, maxOpen: 5, requiredOpen: 3, hobbyProbes: 2 };
 
 /**
  * allowOpen: se pueden mostrar preguntas abiertas y frases para completar.
@@ -28,7 +28,7 @@ export const LIMITS = { min: 14, max: 26, maxGenerated: 5, maxOpen: 5, requiredO
  */
 const GAMES = new Set<string>(["swipe", "duel", "place", "tokens"]);
 
-export type EngineOptions = { allowOpen: boolean; canGenerate: boolean; requireOpen?: boolean };
+export type EngineOptions = { allowOpen: boolean; aiPicks: boolean; requireOpen?: boolean };
 
 export type Candidate = { item: Item; score: number; reason: string };
 
@@ -94,7 +94,6 @@ export function nextStep(
   );
   const pendingTension = profile.tensions.filter((k) => available.some((i) => i.probes?.includes(k)));
   const openAnswered = responses.filter((r) => r.answer.kind === "text").length;
-  const generatedCount = responses.filter((r) => r.generatedItem).length;
   const gaps = (Object.entries(profile.coverage) as [DimensionId, { ratio: number }][])
     .filter(([, c]) => c.ratio < 1)
     .map(([d]) => d);
@@ -155,10 +154,10 @@ export function nextStep(
   const best = scored[0];
   if (!best) return { step: { type: "done", reason: "sin ítems disponibles" }, profile };
 
-  // 4 · Punto de control: la IA decide (elige del banco o formula una pregunta nueva).
+  // 4 · Punto de control: la IA decide (elige entre las candidatas del banco).
   // Cada 4 respuestas o después de una abierta (cuidando la cuota gratuita de la IA).
   const checkpoint = n >= 4 && (lastWasText || n % 4 === 0);
-  if (opts.canGenerate && checkpoint && generatedCount < LIMITS.maxGenerated) {
+  if (opts.aiPicks && checkpoint) {
     return {
       step: { type: "plan", fallback: best, candidates: scored.slice(0, 18), focus: topInterests, gaps },
       profile,

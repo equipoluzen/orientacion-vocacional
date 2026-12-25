@@ -11,7 +11,7 @@
 | No arrancar con "decidir"; orientar, más que hacer elegir. | Portada "Hablemos de vos, de lo que te mueve". Sin "elegir" ni "decidir" en preguntas ni en los textos de la IA. |
 | Que no te des cuenta de qué estás contestando; si se nota, se maneja. | Escenas de costado (una fiesta, una isla, un ascensor, una caja en el altillo). Cartas de a una, sin ver el conjunto. Las áreas se nombran recién al final. |
 | Hay preguntas muy obvias. | Salen materias favoritas, documental, "en qué sos bueno", ofertas de trabajo y todas las frases tipo "me interesa…". Las que nombran estudiar o trabajar aparecen desde la mitad. |
-| "Muy bueno, bueno, no tan bueno: nunca sé qué contestar." | No queda ninguna escala. La IA tampoco puede generarlas. |
+| "Muy bueno, bueno, no tan bueno: nunca sé qué contestar." | No queda ninguna escala, y la IA solo elige entre las preguntas del banco. |
 | Un punto en un cuadrante; las palabras más grandes; menos texto. | Mapa, palabras y textos del informe más cortos; lo secundario queda plegado. |
 | Que la IA no recopile datos: que lea y escriba lo que no notaste. | "Entre líneas" (`between_lines`): un hilo entre dos o más respuestas, citado y devuelto como pregunta. |
 
@@ -75,7 +75,7 @@ Las facetas no son etiquetas: una persona puede puntuar alto en muchas. Sirven c
 | Profundización | Ítems que solo aparecen cuando un interés supera un umbral (p. ej. tecnología ≥ 0,35). |
 | Pasatiempo o vocación | Para los dos intereses más fuertes: "¿lo disfrutás como pasatiempo o te imaginás trabajando de eso?". La respuesta ajusta el peso vocacional de ese interés. |
 | Tensiones | Si una faceta tiene evidencia fuerte a favor y en contra, se buscan ítems que la aclaren. |
-| **IA (planificador)** | Cada 4 respuestas, y después de cada abierta, decide si conviene una pregunta del banco o **formular una nueva** (opción única, escenario, escala o abierta) para profundizar, aclarar una contradicción o explorar un interés no considerado. |
+| **IA (planificador)** | Cada 4 respuestas, y después de cada abierta, **elige cuál de las preguntas del banco** conviene (no escribe preguntas, D41) para profundizar, aclarar una contradicción o explorar un interés no considerado. |
 | **IA (análisis de abiertas)** | Convierte texto libre en señales sobre facetas, temas y pistas de pasatiempo. |
 
 **Duración variable.** El test termina cuando hay al menos 18 respuestas, todas las dimensiones alcanzaron su cobertura mínima, se profundizó en los intereses principales, se preguntó por pasatiempo o vocación, no quedan tensiones aclarables y (con IA) hay al menos 2 respuestas abiertas. Tope: 40.

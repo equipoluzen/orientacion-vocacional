@@ -66,7 +66,7 @@ describe("juegos (v0.5)", () => {
     for (let run = 0; run < 60; run++) {
       const rs: ResponseRecord[] = [];
       for (let g = 0; g < 60; g++) {
-        const { step } = nextStep(rs, base, { allowOpen: true, canGenerate: false, requireOpen: false });
+        const { step } = nextStep(rs, base, { allowOpen: true, aiPicks: false, requireOpen: false });
         if (step.type === "done") break;
         if (step.type === "plan") throw new Error("plan sin IA");
         if (step.item.late) expect(rs.length, step.item.id).toBeGreaterThanOrEqual(6);
@@ -93,7 +93,7 @@ describe("calibración de los juegos", () => {
     for (let run = 0; run < 60; run++) {
       const rs: ResponseRecord[] = [];
       for (let g = 0; g < 60; g++) {
-        const { step } = nextStep(rs, base, { allowOpen: false, canGenerate: false });
+        const { step } = nextStep(rs, base, { allowOpen: false, aiPicks: false });
         if (step.type !== "item") break;
         rs.push({ itemId: step.item.id, itemVersion: 1, answer: randomAnswer(step.item) });
       }

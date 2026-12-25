@@ -89,3 +89,5 @@
 - *Compu compartida.* Next conserva las pantallas al salir: la persona siguiente podía ver casillas o el informe de la anterior. Las tres pantallas del recorrido arrancan de cero (`fresh.tsx`).
 - *Textos.* Voseo corregido fuera de las citas, narrativa de hasta 85 palabras, códigos internos con guion raro y preguntas de IA que copiaban una del banco.
 - Se ajustaron cuatro opciones audiovisuales del banco sin subir la versión de la metodología (no cambia la estructura ni pide migración).
+
+**D41 · La IA elige preguntas, no las escribe (24/12/2026).** En el piloto, la IA armó preguntas que no se entendían, aun con los filtros de D39 y D40. Ahora solo elige cuál del banco conviene en cada punto de control. Se pierde que cite algo que la persona contó dentro de una pregunta; a cambio, todo lo que se lee está escrito y revisado. Los recorridos viejos con preguntas generadas se siguen pudiendo abrir.

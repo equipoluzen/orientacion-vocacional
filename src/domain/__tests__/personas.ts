@@ -51,7 +51,7 @@ export function walkAs(p: Persona): { responses: ResponseRecord[]; onboarding: O
   const base: Onboarding = { edad: "18", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: false };
   const responses: ResponseRecord[] = [];
   for (let i = 0; i < 60; i++) {
-    const { step } = nextStep(responses, base, { allowOpen: true, canGenerate: false });
+    const { step } = nextStep(responses, base, { allowOpen: true, aiPicks: false });
     if (step.type !== "item") break;
     responses.push({ itemId: step.item.id, itemVersion: step.item.version, answer: answerAs(p, step.item, i) });
   }

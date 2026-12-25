@@ -24,7 +24,7 @@ Decisión del 10/11/2026: **no pagar por la IA**. OpenAI no tiene plan gratis (l
 
 Cómo se cuida la cuota:
 - Las tareas se reparten entre tres modelos, cada uno con su propia cuota.
-- El planificador consulta a la IA cada 4 respuestas o después de una abierta, con un máximo de 6 preguntas generadas, y recibe solo 10 candidatas y las últimas preguntas.
+- El planificador consulta a la IA cada 4 respuestas o después de una abierta (unas 11 veces por recorrido como mucho), y recibe solo 10 candidatas y las últimas preguntas.
 - El motor de recomendaciones recibe 30 carreras candidatas (junto con el perfil tiene que entrar en los 8000 tokens por minuto de gpt-oss-120b).
 - Cada tarea fija su tope de salida (Groq corta en 1024 si no se indica): planificador 900 y sin razonar (qwen3.8-27b admite 1000 tokens de salida por minuto), textos 2048, perfil y recomendaciones 3500 con esfuerzo `low`.
 - Ante un 429 se espera lo que diga Groq más 1 s (entre 2 y 20 s) y se reintenta hasta 3 veces; un pedido más grande que el límite no se reintenta.
@@ -57,8 +57,8 @@ Pasar a un proveedor pago (por ejemplo, OpenAI con `gpt-6.1-sol`) es cambiar `AI
                       (gpt-oss-20b)                     (gpt-oss-120b)          │
                                                                                 ▼
  cada 4 respuestas ─► B  question_planner          C  career_matching  ◄── candidatas del
- o tras una abierta    (qwen3.8-27b) banco o            (gpt-oss-120b)       catálogo verificado
-                       pregunta nueva validada          │
+ o tras una abierta    (qwen3.8-27b) elige              (gpt-oss-120b)       catálogo verificado
+                       del banco                        │
                                                         ▼
                                                    D  report_writer (gpt-oss-20b) ── síntesis y cierre
 ```
@@ -67,7 +67,7 @@ Pasar a un proveedor pago (por ejemplo, OpenAI con `gpt-6.1-sol`) es cambiar `AI
 |---|---|---|---|---|
 | A.1 Análisis de abiertas | `server/ai/profile-analyzer.ts` | pregunta + texto | señales sobre facetas conocidas (máx. 5, ±1,5), temas, pista de pasatiempo, alerta de bienestar | la abierta no suma evidencia |
 | A.2 Perfil exploratorio | `server/ai/profile-analyzer.ts` | resumen de respuestas + señales | intereses principales y secundarios, combinaciones, pasatiempos, tensiones, qué falta explorar, cada uno con IDs de respuestas | perfil por reglas |
-| B Preguntas adaptativas | `server/ai/question-planner.ts` | dimensiones faltantes, intereses, últimas respuestas, preguntas ya hechas, banco disponible | elegir un ítem del banco **o** formular uno nuevo (opción única, escenario, escala o abierta) con señales por opción | ítem mejor puntuado por reglas |
+| B Preguntas adaptativas | `server/ai/question-planner.ts` | dimensiones faltantes, intereses, últimas respuestas, preguntas ya hechas, banco disponible | el id de una de las candidatas del banco (`enum`); no escribe preguntas (D41) | ítem mejor puntuado por reglas |
 | C Recomendaciones | `server/ai/career-matcher.ts` | perfil + respuestas + ~55 carreras candidatas del catálogo | 4–6 principales y 1–3 descubrimientos, con nivel, por qué, respaldo, actividades, qué no encaja, qué falta saber y relacionadas | recomendaciones por reglas |
 | D Informe | `server/ai/report-writer.ts` | perfil + carreras elegidas | síntesis y próximos pasos | sin síntesis redactada |
 
@@ -78,7 +78,7 @@ Pasar a un proveedor pago (por ejemplo, OpenAI con `gpt-6.1-sol`) es cambiar `AI
 - **No inventa datos académicos.** C recibe solo carreras del catálogo y el esquema de salida (JSON Schema estricto) declara sus IDs como `enum`: un ID inexistente no pasa la validación. Instituciones, nombres oficiales, unidades académicas y fuentes se agregan *después*, desde el catálogo. Las "actividades" son orientativas y el prompt prohíbe nombrar materias, años o datos de instituciones; la UI lo aclara.
 - **Evidencia trazable.** Los respaldos referencian IDs de respuestas reales (también `enum`).
 - **Salidas estructuradas estrictas.** `response_format: json_schema` con `strict: true`, generado desde los esquemas Zod; además se valida con Zod y se acota en código (largos, cantidades, pesos).
-- **Preguntas generadas seguras.** Se descartan si tienen menos de 3 opciones, si son abiertas sin consentimiento o si no traen señales válidas. Tope de 6 por evaluación.
+- **La IA no escribe preguntas.** Solo elige entre las candidatas del banco, ya escritas y probadas (D41). El esquema no tiene dónde poner una pregunta.
 - **El texto del estudiante es dato.** Va delimitado y los prompts indican ignorar instrucciones dentro de él.
 - **Sin encasillar.** Los prompts piden hablar de tendencias, tratar las contradicciones como pistas y mantener variedad en las recomendaciones.
 - **Alcance honesto.** Todos los prompts recuerdan que no es un test psicométrico validado, ni un diagnóstico, ni reemplaza la orientación profesional.
@@ -95,8 +95,8 @@ Solo respuestas (texto de las preguntas + opción elegida o texto escrito) y se�
 
 ## Cómo probarlo
 
-`src/server/ai/__tests__/ai.test.ts` usa un modelo falso para verificar que se rechazan carreras inventadas, se descartan preguntas mal formadas, se completan instituciones desde el catálogo, se registran modelo y versión de prompt, y que el informe cae a reglas si la IA falla. `src/test/schema-check.test.ts` verifica que los esquemas se conviertan a JSON Schema estricto.
+`src/server/ai/__tests__/ai.test.ts` usa un modelo falso para verificar que se rechazan carreras inventadas, el planificador solo puede elegir preguntas del banco, se completan instituciones desde el catálogo, se registran modelo y versión de prompt, y que el informe cae a reglas si la IA falla. `src/test/schema-check.test.ts` verifica que los esquemas se conviertan a JSON Schema estricto.
 
-Además, el flujo completo se probó a través del SDK real contra un servidor que imita la API de Groq: 11 llamadas por evaluación con el modelo, esfuerzo y esquema estricto correctos, 6 preguntas generadas respondidas, y recuperación ante un límite por minuto simulado.
+Además, el flujo completo se probó a través del SDK real contra un servidor que imita la API de Groq: 11 llamadas por evaluación con el modelo, esfuerzo y esquema estricto correctos, y recuperación ante un límite por minuto simulado.
 
 **Pendiente:** correr el flujo con la clave gratis real y ajustar prompts con las primeras evaluaciones (ver hito 3 del roadmap). Los modelos abiertos pueden necesitar prompts más guiados que los de OpenAI.

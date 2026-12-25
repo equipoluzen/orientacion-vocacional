@@ -49,7 +49,7 @@ export async function requestNext(state: State): Promise<NextResult> {
   const { step, profile } = nextStep(state.responses, state.onboarding, {
     // v0.4: también sin IA se puede escribir con palabras propias; queda en el informe, no sale del dispositivo.
     allowOpen: true,
-    canGenerate: false,
+    aiPicks: false,
     requireOpen: false,
   });
   return {

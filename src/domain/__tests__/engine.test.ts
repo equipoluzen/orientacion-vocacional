@@ -14,7 +14,7 @@ function simulate(prefs: Record<string, number>, onboarding: Onboarding) {
     Object.entries(s ?? {}).reduce((a, [k, w]) => a + (w ?? 0) * (prefs[k] ?? -0.2), 0);
 
   for (let guard = 0; guard < 80; guard++) {
-    const { step } = nextStep(responses, onboarding, { allowOpen: false, canGenerate: false });
+    const { step } = nextStep(responses, onboarding, { allowOpen: false, aiPicks: false });
     if (step.type === "done") break;
     if (step.type === "plan") throw new Error("plan sin IA");
     responses.push({ itemId: step.item.id, itemVersion: 1, answer: answerFor(step.item, affinity) });
@@ -133,11 +133,11 @@ describe("conversación en vez de cuestionario (v0.3)", () => {
   const ob: Onboarding = { edad: "16", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
 
   it("arranca jugando y sigue con un relato libre", () => {
-    const first = nextStep([], ob, { allowOpen: true, canGenerate: true }).step;
+    const first = nextStep([], ob, { allowOpen: true, aiPicks: true }).step;
     expect(first.type === "item" && first.item.format).toBe("place");
     const juego: ResponseRecord = { itemId: "op-casa", itemVersion: 1, answer: { kind: "choice", optionIds: ["b"] } };
-    const withAI = nextStep([juego], ob, { allowOpen: true, canGenerate: true }).step;
-    const withoutAI = nextStep([], { ...ob, aceptaIA: false }, { allowOpen: false, canGenerate: false }).step;
+    const withAI = nextStep([juego], ob, { allowOpen: true, aiPicks: true }).step;
+    const withoutAI = nextStep([], { ...ob, aceptaIA: false }, { allowOpen: false, aiPicks: false }).step;
     expect(withAI.type === "item" && withAI.item.id).toBe("op-relato");
     expect(withoutAI.type === "item" && withoutAI.item.format).not.toBe("open");
   });
@@ -170,7 +170,7 @@ describe("conversación en vez de cuestionario (v0.3)", () => {
 });
 
 describe("sin IA, con palabras propias (v0.4)", () => {
-  const opts = { allowOpen: true, canGenerate: false, requireOpen: false };
+  const opts = { allowOpen: true, aiPicks: false, requireOpen: false };
 
   it("termina y devuelve sus frases en el informe", () => {
     const responses: ResponseRecord[] = [];

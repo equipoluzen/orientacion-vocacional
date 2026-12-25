@@ -53,7 +53,7 @@ for (let i = 0; i < runs; i++) {
   };
   const responses: ResponseRecord[] = [];
   for (let guard = 0; guard < 60; guard++) {
-    const { step } = nextStep(responses, onboarding, { allowOpen: false, canGenerate: false });
+    const { step } = nextStep(responses, onboarding, { allowOpen: false, aiPicks: false });
     if (step.type === "done") break;
     const item = step.type === "item" ? step.item : step.fallback.item;
     responses.push({ itemId: item.id, itemVersion: item.version, answer: answerFor(item) });

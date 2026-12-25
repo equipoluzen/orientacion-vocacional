@@ -39,7 +39,7 @@ Principio rector: **la IA es el núcleo (interpreta, pregunta, recomienda y expl
 | Módulo | Reglas (`src/domain`) | IA (`src/server/ai`) |
 |---|---|---|
 | A. Profile Analyzer | `methodology/profile.ts`: facetas con evidencia, cobertura, tensiones | `profile-analyzer.ts`: abiertas → señales; perfil exploratorio |
-| B. Adaptive Question Engine | `methodology/engine.ts`: apertura, cobertura, profundización, pasatiempo/vocación, cierre | `question-planner.ts`: elige del banco o formula una pregunta nueva |
+| B. Adaptive Question Engine | `methodology/engine.ts`: apertura, cobertura, profundización, pasatiempo/vocación, cierre | `question-planner.ts`: elige entre las candidatas del banco |
 | C. Career Matching Engine | `matching/match.ts`: afinidad por campo, candidatas, respaldo, datos prácticos | `career-matcher.ts`: elige y explica entre candidatas del catálogo |
 | D. Report Generator | `report/build-report.ts`: informe base | `report-writer.ts`: síntesis y próximos pasos |
 

@@ -24,7 +24,7 @@ function answer(item: Item): Answer {
 function fullRun(): ResponseRecord[] {
   const rs: ResponseRecord[] = [];
   for (let i = 0; i < 60; i++) {
-    const { step } = nextStep(rs, onboarding, { allowOpen: false, canGenerate: false });
+    const { step } = nextStep(rs, onboarding, { allowOpen: false, aiPicks: false });
     if (step.type === "done") break;
     const item = step.type === "item" ? step.item : step.fallback.item;
     rs.push({ itemId: item.id, itemVersion: item.version, answer: answer(item) });

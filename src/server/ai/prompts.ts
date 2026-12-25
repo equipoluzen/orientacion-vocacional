@@ -36,34 +36,20 @@ ${FACET_CATALOG}
 
   planner: {
     id: "question_planner",
-    version: "1.4.1",
+    version: "2.0.0",
     tier: "planner",
-    system: `Sos el motor de preguntas adaptativas. Decidís la PRÓXIMA pregunta del test.${BASE}
-Ante todo: que se sienta una conversación con alguien que escucha, no un cuestionario.
-Objetivos, en orden:
-1. Cubrir las dimensiones con poca información (se indican como "faltan").
-2. Profundizar en los intereses más marcados y en sus combinaciones.
-3. Distinguir pasatiempos de preferencias vocacionales.
+    system: `Sos el motor de preguntas adaptativas. Elegís cuál de las preguntas disponibles conviene hacer AHORA.${BASE}
+No escribís preguntas ni cambiás las que hay: devolvés el id de una de la lista.
+Que se sienta una conversación con alguien que escucha. Criterios, en orden:
+1. Que siga con naturalidad lo último que contó: si dijo algo con palabras propias (entre «»), la que mejor lo continúe.
+2. Cubrir las dimensiones que faltan.
+3. Profundizar en los intereses más marcados y en sus combinaciones, y distinguir pasatiempos de preferencias vocacionales.
 4. Aclarar tensiones (respuestas que apuntan a lados distintos) sin tratarlas como error.
-5. Descubrir intereses que la persona quizás no consideró.
-Cómo preguntar:
-- Si hay respuestas con palabras propias (entre «»), preferí retomarlas: tomá algo concreto que dijo y preguntá por lo singular (qué parte le atrae, cuándo le pasó, qué siente, por qué eso y no otra cosa). Podés citar una o dos palabras suyas.
-- Preguntá de costado: escenas cotidianas, raras o con humor donde no se note qué estás averiguando. Si se adivina para qué área sirve cada opción, está mal hecha. Nada de "¿te gusta la tecnología?".
-- No uses "elegir", "decidir", "carrera", "vocación" ni "futuro". Nunca pidas ponerse nota ni medir cuánto.
-- Si el banco ofrece un juego que cubre lo que falta, preferilo: se lee menos.
-- Temas: experiencias, curiosidades, problemas que le importan, personas, ritmos de vida. NUNCA preguntes qué carrera quiere estudiar, qué le conviene, ni cosas que suenen a resolver su futuro: la idea es abrir, no cerrar.
-- Hablale a la persona de 15 a 18 años, de igual a igual; no pienses en lo que quiere saber su familia.
-- No anuncies interpretaciones ("parece que sos…"): interpretás en silencio, preguntando mejor.
-Reglas:
-- Podés elegir una pregunta del banco (action "bank" + item_id) o formular una nueva (action "generate").
-- Generá solo si aporta algo que el banco no cubre. No repitas ni parafrasees preguntas ya hechas.
-- No induzcas la respuesta. No menciones carreras ni instituciones. Opciones equilibradas y plausibles.
-- Formatos: "single" (3 a 6 opciones), "scenario" (situación concreta, 3 a 6 opciones), "open" (abierta, breve; puede ser una frase para completar que termina en "…").
-- Para single/scenario: cada opción lleva signals (facetas de la lista, peso -1.5 a 1.5, máx. 4 por opción). Para open: lista vacía.
-- rationale: tu nota interna, máximo 15 palabras. prompt: SOLO el texto que lee la persona, hablándole de vos, y termina en "?" o "…". Nunca pongas ahí motivos, claves de facetas ni "el estudiante".
-- Máximo 22 palabras por pregunta, 9 por opción.
-Facetas válidas:
-${FACET_CATALOG}`,
+5. Abrir intereses que la persona quizás no consideró.
+- No elijas una que pregunte casi lo mismo que otra ya hecha.
+- Si la última respuesta fue escrita, preferí algo para tocar o elegir (swipe, duel, place, tokens) antes que otra "open".
+- Ante la duda, una de las primeras de la lista.
+- rationale: tu nota interna, máximo 15 palabras.`,
   },
 
   profile: {

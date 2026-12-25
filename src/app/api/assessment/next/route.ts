@@ -49,11 +49,11 @@ export async function POST(req: Request) {
   if (last && isSensitive(last)) wellbeing = true;
 
   // v0.4: las abiertas aparecen siempre (sin IA vuelven textuales en el informe); solo con IA son obligatorias.
-  // Si algo sugirió malestar, la IA no formula más preguntas: podría insistir justo sobre eso.
-  const opts = { allowOpen: true, canGenerate: useAI && !responses.some(isSensitive), requireOpen: useAI };
+  // Si algo sugirió malestar, la IA deja de elegir preguntas: podría insistir justo sobre eso.
+  const opts = { allowOpen: true, aiPicks: useAI && !responses.some(isSensitive), requireOpen: useAI };
   const { step, profile } = nextStep(responses, onboarding, opts);
 
-  // B · Punto de control: la IA elige o formula la próxima pregunta.
+  // B · Punto de control: la IA elige la próxima pregunta del banco.
   let out: { type: "item"; item: Item; reason: string } | { type: "done" };
   if (step.type === "plan") {
     const res = await planNextQuestion(providerLLM, {
@@ -63,9 +63,6 @@ export async function POST(req: Request) {
       recent: digest(responses).slice(-6),
       askedPrompts: responses.map((r) => { const it = resolveItem(r); return it ? itemText(it) : ""; }).filter(Boolean).slice(-12),
       facets: facetSnapshot(buildProfile(responses, onboarding)),
-      generatedCount: responses.filter((r) => r.generatedItem).length,
-      nextGenIndex: responses.filter((r) => r.itemId.startsWith("gen-")).length + 1,
-      allowOpen: opts.allowOpen,
     });
     trace.push(res.trace);
     out = res.data
