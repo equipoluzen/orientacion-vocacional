@@ -99,3 +99,5 @@
 - *Textos.* Más formas de "tú" pasan a voseo ("explicas", "dedicas"), se sacan giros que suponen el género ("dispuesto/a", "cómodo"), las notas le hablan a la persona, y no se dice nada de sueldos ni horarios.
 - *Niveles.* También con IA, como mucho dos "muy marcadas" y dos "claras".
 - *Banco.* "Voy a mirar el tablero" pasa a "el tablero de la luz": la IA lo leía como un juego de mesa.
+
+**D44 · Tope de tiempo por tarea de IA (25/12/2026).** Probando con IA real, una pregunta tardó más de 45 s (la IA gratis estaba ocupada y se la esperaba) y el servidor cortó. Ahora cada tarea tiene un tope total, con esperas y reintentos incluidos: 12 s para leer una respuesta o elegir la próxima pregunta, 45 s para el perfil, 60 s para las carreras y 25 s para los textos de cierre. Si no alcanza, sigue el respaldo por reglas y el recorrido no se corta.

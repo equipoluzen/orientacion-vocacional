@@ -27,8 +27,11 @@ export type Tier = "reasoning" | "fast" | "planner";
 
 export type LLMResult<T> = { data: T | null; trace: AITrace };
 
+/** budgetMs: tope total de la tarea, con esperas y reintentos. Si no alcanza, data = null y sigue el respaldo. */
+export type RunOpts = { budgetMs?: number };
+
 export interface LLM {
-  run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts?: { timeoutMs?: number }): Promise<LLMResult<T>>;
+  run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts?: RunOpts): Promise<LLMResult<T>>;
 }
 
 let client: OpenAI | null = null;
@@ -74,7 +77,7 @@ function parseJson(raw: string | null | undefined): unknown {
 }
 
 export const providerLLM: LLM = {
-  async run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts: { timeoutMs?: number } = {}): Promise<LLMResult<T>> {
+  async run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts: RunOpts = {}): Promise<LLMResult<T>> {
     const { model: main, effort } = modelFor(prompt.tier);
     const other = prompt.tier === "reasoning" ? env.AI_MODEL_FAST : env.AI_MODEL_REASONING;
     const models = prompt.tier !== "planner" && other !== main ? [main, other] : [main];
@@ -96,10 +99,17 @@ export const providerLLM: LLM = {
       return discarded.size < models.length;
     };
 
+    const deadline = Date.now() + (opts.budgetMs ?? 45_000);
+    const left = () => deadline - Date.now();
+
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       const wait = (m: string) => Math.max(0, (busyUntil.get(m) ?? 0) - Date.now());
       // El que esté libre (primero el principal); si están todos ocupados, el que se libere antes.
       model = models.filter((m) => !discarded.has(m)).reduce((best, m) => (wait(m) < wait(best) ? m : best));
+      if (wait(model) + 1000 > left()) {
+        console.error(`[ai] ${prompt.id}: sin tiempo para esperar a la IA`);
+        return { data: null, trace };
+      }
       if (wait(model)) await sleep(wait(model));
       trace.model = model;
       try {
@@ -120,7 +130,7 @@ export const providerLLM: LLM = {
             // Groq: no incluir el razonamiento en la respuesta (menos tokens).
             ...(env.AI_PROVIDER === "groq" ? { include_reasoning: false } : {}),
           } as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming,
-          { timeout: opts.timeoutMs ?? 45_000 },
+          { timeout: left() },
         );
         const raw = res.choices[0]?.message?.content;
         const parsed = schema.safeParse(parseJson(raw));

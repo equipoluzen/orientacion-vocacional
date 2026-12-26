@@ -65,6 +65,15 @@ describe("límite por minuto del plan gratis", () => {
     vi.useRealTimers();
   });
 
+  it("no espera más que el tiempo de la tarea: devuelve vacío y sigue el respaldo", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    create.mockRejectedValueOnce(limit("Rate limit reached, try again in 15s"));
+    const t0 = Date.now();
+    const res = await providerLLM.run({ id: "x", version: "1", tier: "planner", system: "" }, "", z.object({ a: z.string() }), { budgetMs: 12_000 });
+    expect(res.data).toBeNull();
+    expect(Date.now() - t0).toBeLessThan(1000);
+  });
+
   it("si el pedido es más grande que el límite no insiste", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     create.mockRejectedValueOnce(limit("Request too large for model"));

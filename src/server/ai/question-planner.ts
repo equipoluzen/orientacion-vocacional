@@ -41,7 +41,7 @@ export async function planNextQuestion(llm: LLM, input: PlanInput): Promise<LLMR
         .join("\n")}`,
     ].join("\n"),
     plannerSchema(bankIds),
-    { timeoutMs: 15_000 },
+    { budgetMs: 12_000 },
   );
   const picked = res.data && input.candidates.find((c) => c.item.id === res.data!.item_id);
   if (!picked) return { data: null, trace: { ...res.trace, ok: false } };

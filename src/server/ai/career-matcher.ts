@@ -72,7 +72,7 @@ export async function matchCareers(llm: LLM, input: MatchInput): Promise<LLMResu
       `\nCARRERAS CANDIDATAS (catálogo verificado; usá solo estos IDs):\n${input.candidates.map(candidateLine).join("\n")}`,
     ].join("\n"),
     matcherSchema(careerIds, itemIds),
-    { timeoutMs: 90_000 },
+    { budgetMs: 60_000 },
   );
   if (!res.data) return { data: null, trace: res.trace };
   const recs = toRecommendations(res.data, input);

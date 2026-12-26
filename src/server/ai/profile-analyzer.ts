@@ -28,7 +28,7 @@ export async function analyzeOpenAnswer(
     PROMPTS.openAnswer,
     `Pregunta: ${prompt}\n<respuesta_estudiante>\n${text}\n</respuesta_estudiante>`,
     OpenSchema,
-    { timeoutMs: 20_000 },
+    { budgetMs: 12_000 },
   );
   if (!res.data) return { data: null, trace: res.trace };
   const signals: Signals = {};

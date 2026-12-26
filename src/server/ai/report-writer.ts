@@ -21,7 +21,7 @@ export async function writeReportTexts(
       por_que: r.why,
     })),
   };
-  const res = await llm.run(PROMPTS.report, JSON.stringify(facts), Schema, { timeoutMs: 30_000 });
+  const res = await llm.run(PROMPTS.report, JSON.stringify(facts), Schema, { budgetMs: 25_000 });
   if (!res.data) return res;
   return {
     data: {
