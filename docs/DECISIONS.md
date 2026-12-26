@@ -101,3 +101,8 @@
 - *Banco.* "Voy a mirar el tablero" pasa a "el tablero de la luz": la IA lo leía como un juego de mesa.
 
 **D44 · Tope de tiempo por tarea de IA (25/12/2026).** Probando con IA real, una pregunta tardó más de 45 s (la IA gratis estaba ocupada y se la esperaba) y el servidor cortó. Ahora cada tarea tiene un tope total, con esperas y reintentos incluidos: 12 s para leer una respuesta o elegir la próxima pregunta, 45 s para el perfil, 60 s para las carreras y 25 s para los textos de cierre. Si no alcanza, sigue el respaldo por reglas y el recorrido no se corta.
+
+**D45 · La IA, primero para el informe (25/12/2026).** Con dos recorridos rápidos a la vez, la IA gratis contestó 3 de 9 consultas durante las preguntas y un informe eligió las carreras por reglas. El límite es por minuto y compartido.
+- *Informe.* Hasta 3 minutos en total; si la IA está ocupada, se la espera. A los 15 segundos la pantalla avisa por qué tarda. Si se agotó el cupo del día, no se espera y sale por reglas.
+- *Preguntas.* La IA elige la próxima solo después de una respuesta escrita (antes, también cada 4). Leer una respuesta usa solo el modelo rápido, para dejar libre el del informe. Tope: 8 s para leer y 6 s para elegir (reemplaza los 12 s de D44).
+- *Textos.* Se corrigen giros que se repetían ("vos te gusta", "sos buena organizando") y se descarta lo que hable de sueldos o salida laboral.

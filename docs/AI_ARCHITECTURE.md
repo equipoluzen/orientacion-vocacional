@@ -24,10 +24,10 @@ Decisión del 10/11/2026: **no pagar por la IA**. OpenAI no tiene plan gratis (l
 
 Cómo se cuida la cuota:
 - Las tareas se reparten entre tres modelos, cada uno con su propia cuota.
-- El planificador consulta a la IA cada 4 respuestas o después de una abierta (unas 11 veces por recorrido como mucho), y recibe solo 10 candidatas y las últimas preguntas.
+- El planificador consulta a la IA solo después de una respuesta escrita (hasta 5 veces por recorrido), y recibe solo 10 candidatas y las últimas preguntas.
 - El motor de recomendaciones recibe 30 carreras candidatas (junto con el perfil tiene que entrar en los 8000 tokens por minuto de gpt-oss-120b).
 - Cada tarea fija su tope de salida (Groq corta en 1024 si no se indica): planificador 900 y sin razonar (qwen3.8-27b admite 1000 tokens de salida por minuto), textos 2048, perfil y recomendaciones 3500 con esfuerzo `low`.
-- Ante un 429 se espera lo que diga Groq más 1 s (entre 2 y 20 s) y se reintenta hasta 3 veces; un pedido más grande que el límite no se reintenta.
+- Ante un 429 se espera lo que diga Groq más 1 s (entre 2 y 20 s) y se reintenta mientras quede tiempo de la tarea (D44, D45): 6 a 8 s durante las preguntas, hasta 180 s en total para el informe. Un pedido más grande que el límite no se reintenta, y si se agotó el cupo del día no se espera.
 
 - Si la cuota del día se agota, el test y el informe siguen funcionando con reglas y el informe lo indica.
 
@@ -56,7 +56,7 @@ Pasar a un proveedor pago (por ejemplo, OpenAI con `gpt-6.1-sol`) es cambiar `AI
  respuesta abierta ─► A.1 open_answer_analysis    A.2 profile_synthesis  ── perfil exploratorio
                       (gpt-oss-20b)                     (gpt-oss-120b)          │
                                                                                 ▼
- cada 4 respuestas ─► B  question_planner          C  career_matching  ◄── candidatas del
+ tras un texto     ─► B  question_planner          C  career_matching  ◄── candidatas del
  o tras una abierta    (qwen3.8-27b) elige              (gpt-oss-120b)       catálogo verificado
                        del banco                        │
                                                         ▼

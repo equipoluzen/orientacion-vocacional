@@ -58,6 +58,7 @@ function SessionReport() {
   const router = useRouter();
   const [report, setReport] = useState<Report | null>(null);
   const [stage, setStage] = useState(0);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState(false);
   const [care, setCare] = useState(false);
   const [me] = useMe();
@@ -77,6 +78,7 @@ function SessionReport() {
       return;
     }
     const tick = setInterval(() => setStage((x) => Math.min(x + 1, STAGES.length - 1)), 2600);
+    const slowTimer = setTimeout(() => setSlow(true), 15_000);
     const minDelay = new Promise((r) => setTimeout(r, 2400));
     let alive = true;
     reportOnce(s)
@@ -89,6 +91,7 @@ function SessionReport() {
     return () => {
       alive = false;
       clearInterval(tick);
+      clearTimeout(slowTimer);
     };
   }, [router]);
 
@@ -103,7 +106,14 @@ function SessionReport() {
               <Button variant="liquid" className="mt-6" onClick={() => location.reload()}>Reintentar</Button>
             </>
           ) : (
-            <p key={stage} className="rise voice text-[32px] sm:text-[44px]" aria-live="polite">{STAGES[stage]}…</p>
+            <div aria-live="polite">
+              <p key={stage} className="rise voice text-[32px] sm:text-[44px]">{STAGES[stage]}…</p>
+              {slow && (
+                <p className="rise mx-auto mt-6 max-w-[34ch] text-[17px]">
+                  La IA está tardando más de lo normal. Puede tardar hasta tres minutos: dejá esta pantalla abierta.
+                </p>
+              )}
+            </div>
           )}
         </div>
       </main>

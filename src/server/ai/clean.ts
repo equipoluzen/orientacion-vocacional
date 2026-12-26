@@ -23,7 +23,7 @@ const VOSEO: Record<string, string> = {
   veás: "veas", tiendes: "tendés", repartes: "repartís", vendes: "vendés", ofreces: "ofrecés", resistes: "resistís", reconoces: "reconocés", conoces: "conocés", actúas: "actuás", evalúas: "evaluás", tú: "vos", contigo: "con vos",
 };
 /** También son sustantivos ("las cuentas", "tus preguntas"): solo se tocan al empezar la frase o después de algo que pide verbo. */
-const AMBIGUOUS = new Set(["armas", "charlas", "cocinas", "cuentas", "ganas", "llamas", "miras", "muestras", "notas", "pasas", "preguntas", "programas", "pruebas", "tomas", "ayudas", "sumas", "reparas", "calmas", "grabas", "planeas"]);
+const AMBIGUOUS = new Set(["armas", "charlas", "cocinas", "cuentas", "ganas", "llamas", "miras", "muestras", "notas", "pasas", "preguntas", "programas", "pruebas", "tomas", "ayudas", "sumas", "calmas"]);
 const VERB_BEFORE = /(?:^|[.!?¿¡:;]\s*|(?<![\p{L}])(?:que|cuando|si|te|no|donde|dónde|cómo|mientras|siempre|vos)\s+)$/iu;
 // "tú", "veás" y demás van con límites Unicode: \b corta en las tildes.
 const TUTEO = new RegExp(`(?<![\\p{L}])(${Object.keys(VOSEO).join("|")})(?![\\p{L}])`, "giu");
@@ -36,6 +36,10 @@ const PHRASES: [RegExp, string][] = [
   [/(?<![\p{L}])((?:te )?(?:sentís|sentirías|sentirte|sentirse|estás|estarías)(?: más| muy)?) cómod[oa](?:\/[oa]|\([oa]\))?(?![\p{L}])/giu, "$1 a gusto"],
   [/(?<![\p{L}])(?:estás|te sentís|te mostrás) (?:muy )?interesad[oa](?:\/[oa]|\([oa]\))? (?:en|por)(?![\p{L}])/giu, "te interesa"],
   [/(?<![\p{L}])(te sentís|te hace sentir|te sentirías)( más| muy)? satisfech[oa](?:\/[oa])?(?![\p{L}])/giu, "$1 bien"],
+  [/(?<![\p{L}])(?:a )?vos (te|les?) (?=\p{L}+(?:a|an)(?![\p{L}]))/giu, "$1 "],
+  [/(?<![\p{L}])sos (?:muy )?buen[oa](?:\/[oa])? (\p{L}+)ando(?![\p{L}])/giu, "se te da bien $1ar"],
+  [/(?<![\p{L}])te sentís (?:muy )?(?:motivad|impulsad)[oa](?:\/[oa])? (?:al|a|por)(?![\p{L}])/giu, "te motiva"],
+  [/(?<![\p{L}])te hace sentir viv[oa](?:\/[oa])?(?![\p{L}])/giu, "te da energía"],
   [/(?<![\p{L}])te excita(?![\p{L}])/giu, "te entusiasma"],
   [/(?<![\p{L}])te sentís (?:muy )?atraíd[oa](?:\/[oa]|\([oa]\))? (?:por|hacia)(?![\p{L}])/giu, "te atrae"],
 ];

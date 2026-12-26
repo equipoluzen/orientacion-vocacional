@@ -74,6 +74,26 @@ describe("límite por minuto del plan gratis", () => {
     expect(Date.now() - t0).toBeLessThan(1000);
   });
 
+  it("si se agotó el cupo del día no hace esperar", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    create.mockRejectedValueOnce(limit("Rate limit reached on tokens per day (TPD)")).mockRejectedValueOnce(limit("Rate limit reached on tokens per day (TPD)"));
+    const t0 = Date.now();
+    expect((await run("reasoning")).data).toBeNull();
+    expect(Date.now() - t0).toBeLessThan(1000);
+    expect(create).toHaveBeenCalledTimes(2);
+    vi.mocked(console.error).mockRestore();
+  });
+
+  it("con tiempo de sobra sigue esperando hasta que haya lugar", async () => {
+    vi.useFakeTimers();
+    for (let i = 0; i < 8; i++) create.mockRejectedValueOnce(limit("try again in 15s"));
+    create.mockResolvedValueOnce(ok);
+    const p = providerLLM.run({ id: "x", version: "1", tier: "reasoning", system: "" }, "", z.object({ a: z.string() }), { budgetMs: 150_000 });
+    await vi.advanceTimersByTimeAsync(150_000);
+    expect((await p).trace.ok).toBe(true);
+    vi.useRealTimers();
+  });
+
   it("si el pedido es más grande que el límite no insiste", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     create.mockRejectedValueOnce(limit("Request too large for model"));

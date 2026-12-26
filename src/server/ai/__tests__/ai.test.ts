@@ -66,6 +66,11 @@ describe("textos de la IA", () => {
     expect(toVoseo("¿Estás dispuesto/a a viajar?")).toBe("¿Tenés ganas de viajar?");
     expect(toVoseo("¿Te sentís cómodo con la carga? Te sentís atraído por la mezcla.")).toBe("¿Te sentís a gusto con la carga? Te atrae la mezcla.");
   });
+  it("arregla frases mal armadas que se repiten", () => {
+    expect(toVoseo("Vos te gusta inventar y a vos te gustan los juegos.")).toBe("Te gusta inventar y te gustan los juegos.");
+    expect(toVoseo("Sos buena organizando gente. ¿Te sentís motivada al aprender algo nuevo?")).toBe("Se te da bien organizar gente. ¿Te motiva aprender algo nuevo?");
+    expect(toVoseo("Manejás aparatos y reparas celulares.")).toBe("Manejás aparatos y reparás celulares.");
+  });
   it("acorta por oración completa", () => {
     expect(capWords("Uno dos tres.\n\nCuatro cinco. Seis siete ocho.", 5)).toBe("Uno dos tres. Cuatro cinco.");
     expect(capWords("Una sola oración larga que pasa el máximo.", 3)).toBe("Una sola oración larga que pasa el máximo.");
@@ -94,12 +99,13 @@ describe("C · matching con IA", () => {
     const rec = {
       career_id: ids[0], kind: "principal" as const, level: "clara" as const, why: "Porque sí.",
       evidence: [{ item_id: items[0], note: "cuidas gatos, lo que indica interés por la biología." }], matching_interests: ["crear"],
-      activities: ["proyectos"], misfits: [], unknowns: [], related_career_ids: [ids[1]],
+      activities: ["proyectos"], misfits: ["No siempre hay trabajo inmediato al terminar.", "Mucha matemática."], unknowns: [], related_career_ids: [ids[1]],
     };
     const out = toRecommendations({ recommendations: [rec, rec] }, { digest: digest(responses), context: profile.context });
     expect(out).toHaveLength(1);
     expect(out[0].institutions.length).toBeGreaterThan(0);
     expect(out[0].name).toBe(CAREER_BY_ID.get(ids[0])!.name);
+    expect(out[0].misfits).toEqual(["Mucha matemática."]);
     expect(out[0].evidence[0].note).toBe("Cuidas gatos.");
     expect(out[0].evidence[0].prompt.length).toBeGreaterThan(0);
   });

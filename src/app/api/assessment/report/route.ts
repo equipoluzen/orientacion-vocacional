@@ -7,7 +7,7 @@ import { aiEnabled } from "@/server/env";
 import { providerLLM } from "@/server/ai/llm";
 import { buildAIReport } from "@/server/ai/pipeline";
 
-export const maxDuration = 150;
+export const maxDuration = 240;
 
 export async function POST(req: Request) {
   const block = limited("report", req);

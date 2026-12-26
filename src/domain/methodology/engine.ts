@@ -155,8 +155,8 @@ export function nextStep(
   if (!best) return { step: { type: "done", reason: "sin ítems disponibles" }, profile };
 
   // 4 · Punto de control: la IA decide (elige entre las candidatas del banco).
-  // Cada 4 respuestas o después de una abierta (cuidando la cuota gratuita de la IA).
-  const checkpoint = n >= 4 && (lastWasText || n % 4 === 0);
+  // Solo después de una respuesta escrita, que es donde escuchar cambia la próxima pregunta (la cuota gratis es compartida).
+  const checkpoint = n >= 4 && lastWasText;
   if (opts.aiPicks && checkpoint) {
     return {
       step: { type: "plan", fallback: best, candidates: scored.slice(0, 18), focus: topInterests, gaps },

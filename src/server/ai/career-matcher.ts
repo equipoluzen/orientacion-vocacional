@@ -51,7 +51,7 @@ function candidateLine(s: ScoredCareer) {
   return `${s.career.id} · ${s.career.name} · áreas: ${fields} · referencia: ${s.score.toFixed(2)}`;
 }
 
-export async function matchCareers(llm: LLM, input: MatchInput): Promise<LLMResult<Recommendation[]>> {
+export async function matchCareers(llm: LLM, input: MatchInput, budgetMs?: number): Promise<LLMResult<Recommendation[]>> {
   const careerIds = input.candidates.map((c) => c.career.id) as [string, ...string[]];
   const itemIds = input.digest.map((d) => d.itemId) as [string, ...string[]];
   if (!careerIds.length || !itemIds.length) {
@@ -72,7 +72,7 @@ export async function matchCareers(llm: LLM, input: MatchInput): Promise<LLMResu
       `\nCARRERAS CANDIDATAS (catálogo verificado; usá solo estos IDs):\n${input.candidates.map(candidateLine).join("\n")}`,
     ].join("\n"),
     matcherSchema(careerIds, itemIds),
-    { budgetMs: 60_000 },
+    { budgetMs },
   );
   if (!res.data) return { data: null, trace: res.trace };
   const recs = toRecommendations(res.data, input);
@@ -85,6 +85,9 @@ const s = (x: string, n: number) => x.replace(/\s+/g, " ").trim().slice(0, n);
 const phrase = (x: string, n: number) => { const t = s(x, n); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 /** "Cuidás gatos, lo que indica interés por…": queda lo que contó, sin la coletilla que lo interpreta. */
+/** Sueldos y salida laboral: no los sabemos, así que no se muestran aunque la IA los escriba. */
+const JOB_MARKET = /salida laboral|sueldo|salari|mercado laboral|inserción laboral|trabajo inmediato|(?:poc[oa]s?|no hay|no siempre hay)(?: much[oa]s?)? (?:trabajo|empleo|oferta)/i;
+
 const noteOnly = (x: string) =>
   x.replace(/[,;.]\s*(?:lo (?:que|cual) |eso |que )?(?:indica|muestra|demuestra|refleja|sugiere|señala|evidencia|indicando|mostrando|demostrando|reflejando|señalando|sugiriendo)(?![\p{L}]).*$/iu, ".");
 
@@ -116,7 +119,7 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
         }),
       matchingInterests: r.matching_interests.slice(0, 5).map((x) => s(x, 80)),
       activities: r.activities.slice(0, 4).map((x) => phrase(x, 120)),
-      misfits: r.misfits.slice(0, 3).map((x) => phrase(x, 240)),
+      misfits: r.misfits.filter((x) => !JOB_MARKET.test(x)).slice(0, 3).map((x) => phrase(x, 240)),
       unknowns: r.unknowns.slice(0, 3).map((x) => phrase(x, 240)),
       related: r.related_career_ids
         .filter((id) => id !== career.id && CAREER_BY_ID.has(id))

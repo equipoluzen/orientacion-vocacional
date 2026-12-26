@@ -28,7 +28,7 @@ export async function analyzeOpenAnswer(
     PROMPTS.openAnswer,
     `Pregunta: ${prompt}\n<respuesta_estudiante>\n${text}\n</respuesta_estudiante>`,
     OpenSchema,
-    { budgetMs: 12_000 },
+    { budgetMs: 8_000, onlyMain: true }, // hay alguien esperando la próxima pregunta; el texto igual llega entero al informe,
   );
   if (!res.data) return { data: null, trace: res.trace };
   const signals: Signals = {};
@@ -60,11 +60,13 @@ export function profileSchema(itemIds: [string, ...string[]]) {
 export async function synthesizeProfile(
   llm: LLM,
   input: { digest: string; facets: string; itemIds: [string, ...string[]] },
+  budgetMs?: number,
 ): Promise<LLMResult<ExploratoryProfile & { betweenLines?: { text: string; itemIds: string[] } }>> {
   const res = await llm.run(
     PROMPTS.profile,
     `<respuestas>\n${input.digest}\n</respuestas>\n\nSeñales calculadas por reglas (orientativas):\n${input.facets}`,
     profileSchema(input.itemIds),
+    { budgetMs },
   );
   if (!res.data) return { data: null, trace: res.trace };
   const t = (xs: { label: string; detail: string }[], n: number) =>

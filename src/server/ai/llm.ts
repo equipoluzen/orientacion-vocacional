@@ -28,7 +28,11 @@ export type Tier = "reasoning" | "fast" | "planner";
 export type LLMResult<T> = { data: T | null; trace: AITrace };
 
 /** budgetMs: tope total de la tarea, con esperas y reintentos. Si no alcanza, data = null y sigue el respaldo. */
-export type RunOpts = { budgetMs?: number };
+export type RunOpts = {
+  budgetMs?: number;
+  /** No recurrir al otro modelo: lo deja libre para tareas más importantes. */
+  onlyMain?: boolean;
+};
 
 export interface LLM {
   run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts?: RunOpts): Promise<LLMResult<T>>;
@@ -44,7 +48,8 @@ function modelFor(tier: Tier) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const ATTEMPTS = 4;
+/** Freno de seguridad: el límite real de espera es el tiempo de cada tarea (budgetMs). */
+const MAX_CALLS = 15;
 /**
  * Tope de salida por tarea. Groq corta en 1024 tokens si no se indica nada, y eso
  * dejaba incompleta la elección de carreras. A la vez, el tope cuenta para el límite
@@ -68,6 +73,11 @@ export function tooLarge(message: string): boolean {
   return /request too large|exceed the enforced limit/i.test(message);
 }
 
+/** El cupo del día se agotó: esperar unos segundos no sirve. */
+export function dailyLimit(retryAfterHeader: string | null | undefined, message: string): boolean {
+  return /per day|\b[TR]PD\b/i.test(message) || Number(retryAfterHeader) > 120;
+}
+
 function parseJson(raw: string | null | undefined): unknown {
   try {
     return raw ? JSON.parse(raw) : null;
@@ -80,7 +90,7 @@ export const providerLLM: LLM = {
   async run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts: RunOpts = {}): Promise<LLMResult<T>> {
     const { model: main, effort } = modelFor(prompt.tier);
     const other = prompt.tier === "reasoning" ? env.AI_MODEL_FAST : env.AI_MODEL_REASONING;
-    const models = prompt.tier !== "planner" && other !== main ? [main, other] : [main];
+    const models = prompt.tier !== "planner" && !opts.onlyMain && other !== main ? [main, other] : [main];
     let model = main;
     const trace: AITrace = { task: prompt.id, model, promptVersion: prompt.version, ok: false };
     if (!aiEnabled) return { data: null, trace };
@@ -102,7 +112,7 @@ export const providerLLM: LLM = {
     const deadline = Date.now() + (opts.budgetMs ?? 45_000);
     const left = () => deadline - Date.now();
 
-    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    for (let attempt = 0; attempt < MAX_CALLS; attempt++) {
       const wait = (m: string) => Math.max(0, (busyUntil.get(m) ?? 0) - Date.now());
       // El que esté libre (primero el principal); si están todos ocupados, el que se libere antes.
       model = models.filter((m) => !discarded.has(m)).reduce((best, m) => (wait(m) < wait(best) ? m : best));
@@ -144,9 +154,14 @@ export const providerLLM: LLM = {
         const status = apiErr?.status;
         const message = err instanceof Error ? err.message : String(err);
         const oversized = status === 413 || tooLarge(message);
+        const retryAfter = apiErr?.headers?.get?.("retry-after");
         if (status === 429 && !oversized) {
-          busyUntil.set(model, Date.now() + retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
-          if (attempt < ATTEMPTS - 1) continue;
+          if (dailyLimit(retryAfter, message)) {
+            if (tryOther("cupo del día agotado")) continue;
+            return { data: null, trace };
+          }
+          busyUntil.set(model, Date.now() + retryDelayMs(retryAfter, message));
+          continue;
         }
         // Groq avisa con 400 cuando el modelo no logró armar el JSON; un 5xx es del servicio.
         const failedOutput = (status === 400 && /json|schema/i.test(message)) || (status !== undefined && status >= 500) || (oversized && model !== main);

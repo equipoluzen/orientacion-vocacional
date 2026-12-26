@@ -12,6 +12,7 @@ export type ReportTexts = { narrative: string; questions: string[]; closing: str
 export async function writeReportTexts(
   llm: LLM,
   report: Pick<Report, "profile" | "principal" | "discovery">,
+  budgetMs?: number,
 ): Promise<LLMResult<ReportTexts>> {
   const facts = {
     perfil: report.profile,
@@ -21,7 +22,7 @@ export async function writeReportTexts(
       por_que: r.why,
     })),
   };
-  const res = await llm.run(PROMPTS.report, JSON.stringify(facts), Schema, { budgetMs: 25_000 });
+  const res = await llm.run(PROMPTS.report, JSON.stringify(facts), Schema, { budgetMs });
   if (!res.data) return res;
   return {
     data: {

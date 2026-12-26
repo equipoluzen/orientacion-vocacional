@@ -14,6 +14,14 @@ import { writeReportTexts } from "./report-writer";
  * Orquesta A → C → D para el informe. Cada paso tiene respaldo determinístico:
  * si la IA falla en un paso, el informe se completa igual y lo indica.
  */
+/**
+ * Tiempo total para armar el informe con IA (tope de la ruta: 240 s). Es la parte en la que vale
+ * la pena esperar: si la IA gratis está ocupada, se la espera; lo que sobra de una tarea lo usa la siguiente.
+ */
+const REPORT_MS = 180_000;
+const PROFILE_MS = 60_000;
+const TEXTS_MS = 30_000;
+
 export async function buildAIReport(
   llm: LLM,
   responses: ResponseRecord[],
@@ -27,10 +35,11 @@ export async function buildAIReport(
   const itemIds = lines.map((l) => l.itemId) as [string, ...string[]];
   if (!itemIds.length) return { ...base, engine: { mode: "reglas", note: "Sin respuestas suficientes para la IA.", trace } };
 
-  const startedAt = Date.now();
+  const deadline = Date.now() + REPORT_MS;
+  const left = () => deadline - Date.now();
 
   // A · Perfil exploratorio
-  const a = await synthesizeProfile(llm, { digest: digestText(lines), facets: facetSnapshot(profile), itemIds });
+  const a = await synthesizeProfile(llm, { digest: digestText(lines), facets: facetSnapshot(profile), itemIds }, PROFILE_MS);
   trace.push(a.trace);
   const { betweenLines, ...synthesized } = a.data ?? { betweenLines: undefined, ...base.profile };
   const exploratory = synthesized;
@@ -47,11 +56,11 @@ export async function buildAIReport(
     context: profile.context,
     contextLabels: contextLabels(profile),
   };
-  let c = await matchCareers(llm, input);
+  let c = await matchCareers(llm, input, left() - TEXTS_MS);
   trace.push(c.trace);
-  // Es la parte que más importa que salga con IA: si falló y queda tiempo (tope de la ruta: 150 s), va otra vez.
-  if (!c.data && Date.now() - startedAt < 45_000) {
-    c = await matchCareers(llm, input);
+  // Es la parte que más importa que salga con IA: si falló y queda tiempo, va otra vez.
+  if (!c.data && left() > TEXTS_MS + 20_000) {
+    c = await matchCareers(llm, input, left() - TEXTS_MS);
     trace.push(c.trace);
   }
 
@@ -64,7 +73,7 @@ export async function buildAIReport(
   const discovery = c.data?.filter((r) => r.kind === "descubrimiento") ?? base.discovery;
 
   // D · Textos del informe
-  const d = await writeReportTexts(llm, { profile: exploratory, principal, discovery });
+  const d = await writeReportTexts(llm, { profile: exploratory, principal, discovery }, Math.max(left(), 10_000));
   trace.push(d.trace);
 
   const allOk = a.data && c.data;
