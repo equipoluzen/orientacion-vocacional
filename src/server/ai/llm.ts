@@ -4,6 +4,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import type { z } from "zod";
 import type { AITrace } from "@/domain/report/types";
 import { aiEnabled, env } from "../env";
+import { backupConfig } from "./backup";
 import { deepVoseo, stripRefs } from "./clean";
 import type { Prompt } from "./prompts";
 
@@ -20,6 +21,8 @@ import type { Prompt } from "./prompts";
  * - Si se alcanza el límite por minuto del plan gratuito (HTTP 429) se espera lo
  *   que indique el proveedor y se reintenta. Los límites de Groq son por modelo: se
  *   sigue primero con el otro modelo (razonamiento ↔ rápido), y recién después se espera.
+ *   Con Cloudflare configurado (backup.ts, D46) hay un tercer lugar: se usa cuando los de Groq
+ *   están ocupados o fallan, antes de hacer esperar.
  *   Si el pedido es más grande que el límite, no se reintenta. Si falla, devuelve data = null y el
  *   llamador usa su respaldo.
  */
@@ -39,6 +42,8 @@ export interface LLM {
 }
 
 let client: OpenAI | null = null;
+let backupClient: OpenAI | null = null;
+const backup = backupConfig();
 
 function modelFor(tier: Tier) {
   if (tier === "reasoning") return { model: env.AI_MODEL_REASONING, effort: env.AI_EFFORT_REASONING };
@@ -75,12 +80,29 @@ export function tooLarge(message: string): boolean {
 
 /** El cupo del día se agotó: esperar unos segundos no sirve. */
 export function dailyLimit(retryAfterHeader: string | null | undefined, message: string): boolean {
-  return /per day|\b[TR]PD\b/i.test(message) || Number(retryAfterHeader) > 120;
+  return /per day|daily free allocation|\b[TR]PD\b/i.test(message) || Number(retryAfterHeader) > 120;
+}
+
+/**
+ * Pedido a Cloudflare: el esquema va directo en `json_schema` y el tope se llama `max_tokens` (si falta, corta en 256).
+ * No garantiza cumplir el esquema, así que también va escrito en las instrucciones; Zod valida igual.
+ */
+function spareBody(model: string, prompt: Prompt, input: string, schema: unknown, effort: string, plain: boolean) {
+  return {
+    model,
+    max_tokens: MAX_TOKENS[prompt.tier],
+    messages: [
+      { role: "system", content: `${prompt.system}\n\nRespondé solo con un objeto JSON que cumpla este esquema, sin texto antes ni después:\n${JSON.stringify(schema)}` },
+      { role: "user", content: input },
+    ],
+    ...(plain ? {} : { reasoning_effort: effort, response_format: { type: "json_schema", json_schema: schema } }),
+  } as unknown as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming;
 }
 
 function parseJson(raw: string | null | undefined): unknown {
   try {
-    return raw ? JSON.parse(raw) : null;
+    // El respaldo no garantiza el formato: puede venir envuelto en un bloque de código.
+    return raw ? JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "")) : null;
   } catch {
     return null;
   }
@@ -91,6 +113,10 @@ export const providerLLM: LLM = {
     const { model: main, effort } = modelFor(prompt.tier);
     const other = prompt.tier === "reasoning" ? env.AI_MODEL_FAST : env.AI_MODEL_REASONING;
     const models = prompt.tier !== "planner" && !opts.onlyMain && other !== main ? [main, other] : [main];
+    // Solo para el informe: las consultas durante las preguntas tienen su propio respaldo por reglas.
+    const spare = backup && prompt.tier !== "planner" && !opts.onlyMain ? backup[prompt.tier] : null;
+    if (spare) models.push(spare);
+    let plain = false; // el respaldo rechazó las opciones: se pide de nuevo sin ellas
     let model = main;
     const trace: AITrace = { task: prompt.id, model, promptVersion: prompt.version, ok: false };
     if (!aiEnabled) return { data: null, trace };
@@ -123,8 +149,9 @@ export const providerLLM: LLM = {
       if (wait(model)) await sleep(wait(model));
       trace.model = model;
       try {
-        const res = await client.chat.completions.create(
-          {
+        if (model === spare) backupClient ??= new OpenAI({ apiKey: backup!.apiKey, baseURL: backup!.baseURL, maxRetries: 0 });
+        const res = await (model === spare ? backupClient! : client).chat.completions.create(
+          model === spare ? spareBody(spare, prompt, input, format.schema, effort, plain) : {
             model,
             // qwen admite "none": responde sin razonar y así entra en su tope de salida.
             reasoning_effort: prompt.tier === "planner" && env.AI_PROVIDER === "groq" ? "none" : effort,
@@ -164,7 +191,13 @@ export const providerLLM: LLM = {
           continue;
         }
         // Groq avisa con 400 cuando el modelo no logró armar el JSON; un 5xx es del servicio.
-        const failedOutput = (status === 400 && /json|schema/i.test(message)) || (status !== undefined && status >= 500) || (oversized && model !== main);
+        if (model === spare && status === 400 && !plain) {
+          console.error(`[ai] ${prompt.id} ${model}: sin opciones de formato (${message.slice(0, 200)})`);
+          plain = true;
+          continue;
+        }
+        // Con respaldo configurado, ningún error de un proveedor corta la tarea: sigue el que quede.
+        const failedOutput = Boolean(spare) || (status === 400 && /json|schema/i.test(message)) || (status !== undefined && status >= 500) || (oversized && model !== main);
         if (failedOutput && tryOther(`${status} ${message.slice(0, 200)}`)) continue;
         console.error(`[ai] ${prompt.id} failed:`, status ?? "", message);
         return { data: null, trace };

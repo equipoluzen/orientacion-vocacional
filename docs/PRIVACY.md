@@ -7,7 +7,7 @@
 | Dato | Dónde vive | ¿Sale a terceros? |
 |---|---|---|
 | Rango de edad, año del secundario, zona aproximada | Navegador (visitante) · `users`/`assessments` (con cuenta) | No |
-| Respuestas del test | Navegador (visitante) · `responses` (con cuenta) | Al proveedor de IA (Groq), con aviso previo y aceptación, sin edad ni zona |
+| Respuestas del test | Navegador (visitante) · `responses` (con cuenta) | Al proveedor de IA (Groq; Cloudflare como respaldo si está activado), con aviso previo y aceptación, sin edad ni zona |
 | Perfil y recomendaciones | Navegador · `profiles`, `recommendations` (con cuenta) | No |
 | Mail (solo si crea cuenta) | `auth.users` de Supabase | Al servicio de mail (SMTP) que manda el código |
 | Informe guardado (foto) | `assessments.report` (con cuenta) | No |
@@ -21,6 +21,7 @@ No se piden nombre, DNI, fecha de nacimiento ni domicilio.
 - **IA con consentimiento.** El recorrido siempre usa IA (D42). Antes de empezar se explica qué hace y a qué servicio van las respuestas, y para arrancar hay que marcar "Entiendo que una IA va a leer mis respuestas". Quien no quiere, no empieza. **A revisar con asesoría legal** antes de abrir al público.
 - **Lo mínimo hacia la IA.** Solo preguntas y respuestas; nunca edad, año, zona ni identificadores.
 - **Proveedor gratis elegido por privacidad.** Groq no retiene por defecto los datos de inferencia y permite activar retención cero (Zero Data Retention) en *Data Controls*: **activarla al crear la cuenta**. Se descartó el plan gratis de Gemini porque usa el contenido para mejorar los productos de Google.
+- **Respaldo de IA (D46).** Cloudflare Workers AI, apagado por defecto. Al activarlo, los avisos lo nombran solos (misma configuración).
 - **Respuestas como datos** en los prompts (defensa contra inyección); salidas validadas.
 - **Secretos solo en el servidor.** `server-only` impide importar esos módulos desde el cliente; no hay variables `NEXT_PUBLIC_` con claves.
 - **RLS en todas las tablas** (probado contra Postgres 16): cada estudiante ve solo lo suyo; no puede asignarse roles; el catálogo solo lo editan editores y administradores; el público ve solo lo verificado.
@@ -46,4 +47,4 @@ No se piden nombre, DNI, fecha de nacimiento ni domicilio.
 
 ## Para la revisión legal (antes del lanzamiento público)
 
-Ley 25.326 y normativa complementaria · consentimiento según edad · intervención de responsables parentales · datos de menores · uso de IA · transferencias internacionales (Groq, Supabase, Vercel) · política de privacidad · términos y condiciones · derechos de acceso, rectificación y eliminación.
+Ley 25.326 y normativa complementaria · consentimiento según edad · intervención de responsables parentales · datos de menores · uso de IA · transferencias internacionales (Groq, Cloudflare, Supabase, Vercel) · políticas de los proveedores sobre menores y educación · política de privacidad · términos y condiciones · derechos de acceso, rectificación y eliminación.

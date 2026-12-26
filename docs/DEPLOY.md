@@ -58,6 +58,7 @@ Datos para Vercel: *Project Settings → API* → `Project URL` y la clave `anon
 | Variable | Valor |
 |---|---|
 | `AI_API_KEY` | clave de Groq |
+| `CLOUDFLARE_ACCOUNT_ID` · `CLOUDFLARE_API_TOKEN` | opcional, respaldo de IA (las dos o ninguna) |
 | `SUPABASE_URL` | Project URL de Supabase |
 | `SUPABASE_ANON_KEY` | clave `anon public` |
 | `PILOT_CODES` | `grupo-a:clave-a,grupo-b:clave-b` (una clave por curso o colegio; ver PILOT.md) |
@@ -67,7 +68,7 @@ Datos para Vercel: *Project Settings → API* → `Project URL` y la clave `anon
 
 3. Deploy. El sitio no se indexa (`robots.txt`, `X-Robots-Tag` y `noindex`) y con `PILOT_CODES` pide la clave del grupo para entrar.
 4. El límite de pedidos usa la IP de `x-forwarded-for`, que Vercel reescribe. En otro hosting, verificar que el proxy haga lo mismo.
-5. Plan gratis: las funciones tienen un tope de 60 s, menos que los 150 s que declara `/api/assessment/report`. Con Groq el informe tarda bastante menos, pero hay que medirlo en las corridas internas. Si se pasa, bajar `AI_EFFORT_REASONING` a `low`.
+5. `/api/assessment/report` declara 240 s y la app usa hasta 180 s. Medido en producción el 26/12/2026: un informe de 107 s salió bien.
 
 ## 4. Verificación rápida después del deploy
 

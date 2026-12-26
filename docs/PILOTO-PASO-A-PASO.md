@@ -37,6 +37,12 @@ Regla de oro: **las claves no se mandan por chat ni por mail**, ni a mí. Se cop
 1. Entrar a console.groq.com, crear cuenta y una **API key**.
 2. En *Settings → Data Controls*, activar **Zero Data Retention** (así Groq no guarda lo que escriben los chicos).
 
+### 2 bis. Cloudflare, respaldo de la IA (opcional, 10 min)
+
+1. Entrar a dash.cloudflare.com y crear la cuenta con el mail de Luzen. **Si pide tarjeta, no seguir.**
+2. Buscar **Workers AI → Use REST API** y tocar **Create a Workers AI API Token**.
+3. Copiar el **Account ID** y el **token**, y pegarlos en Vercel como `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`. Después, *Redeploy*.
+
 ### 3. Vercel (15 min)
 
 1. Entrar a vercel.com con la cuenta de GitHub e importar el repositorio `orientacion-vocacional`.

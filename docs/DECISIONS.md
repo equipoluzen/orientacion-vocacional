@@ -106,3 +106,5 @@
 - *Informe.* Hasta 3 minutos en total; si la IA está ocupada, se la espera. A los 15 segundos la pantalla avisa por qué tarda. Si se agotó el cupo del día, no se espera y sale por reglas.
 - *Preguntas.* La IA elige la próxima solo después de una respuesta escrita (antes, también cada 4). Leer una respuesta usa solo el modelo rápido, para dejar libre el del informe. Tope: 8 s para leer y 6 s para elegir (reemplaza los 12 s de D44).
 - *Textos.* Se corrigen giros que se repetían ("vos te gusta", "sos buena organizando") y se descarta lo que hable de sueldos o salida laboral.
+
+**D46 · Cloudflare de respaldo (26/12/2026).** El plan gratis de Groq alcanza para unos 15 informes por día. Se suma Cloudflare Workers AI, también gratis y con los mismos modelos, solo para el informe y solo cuando Groq está ocupado o falla. Queda apagado hasta cargar sus dos variables, y los avisos de privacidad lo nombran solo si está activo. Se descartaron Gemini (no admite apps para menores) y Mistral gratis (entrena con los datos). Para clases enteras a la vez, la opción es Groq pago.

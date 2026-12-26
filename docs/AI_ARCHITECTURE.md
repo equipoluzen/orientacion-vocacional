@@ -12,6 +12,15 @@ Decisión del 10/11/2026: **no pagar por la IA**. OpenAI no tiene plan gratis (l
 | Gemini API (plan gratis) | El plan gratis indica "Content used to improve our products" ([precios](https://aistudio.google.com/docs/pricing)) | Sí | Descartada: no es aceptable con respuestas de menores |
 | Modelos locales (Ollama, etc.) | No salen de la máquina | Varía | Descartada para el MVP: necesitan una computadora encendida y potente; no corren en Vercel |
 
+### Respaldo: Cloudflare Workers AI (opcional, D46)
+
+Con `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN` cargadas, el informe suma un tercer lugar cuando los dos modelos de Groq están ocupados, sin cupo o fallan. Mismos modelos (`gpt-oss-120b` y `gpt-oss-20b`). Sin las variables, o mal cargadas, queda apagado. No se usa durante las preguntas, para cuidar el cupo.
+
+- Cupo gratis: 10.000 neuronas por día, se renueva a las 21 h de Argentina ([precios](https://developers.cloudflare.com/workers-ai/platform/pricing/)). Al agotarse da error 429; en el plan gratis no cobra.
+- Datos: no entrena con el contenido ni lo retiene después de procesarlo ([data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/)).
+- No garantiza cumplir el esquema JSON y estos modelos no figuran en su lista de JSON Mode: el esquema va también en las instrucciones, y Zod valida igual. **Falta probarlo con una clave real.**
+- Su política de IA no prohíbe usuarios menores, pero pide avisar que hay una IA, y evaluación de riesgos y supervisión humana si apoya decisiones importantes sobre personas en educación. También prohíbe inferir emociones en educación, salvo por salud o seguridad: revisar el aviso de malestar ([política](https://www.cloudflare.com/service-specific-terms-other-terms/)). Queda para la revisión legal.
+
 ### Modelos en Groq
 
 | Tarea | Modelo | Por qué |
@@ -20,7 +29,7 @@ Decisión del 10/11/2026: **no pagar por la IA**. OpenAI no tiene plan gratis (l
 | A.1 respuestas abiertas · D textos del informe | `openai/gpt-oss-20b` (esfuerzo `low`) | Rápido, tareas acotadas |
 | B preguntas adaptativas | `qwen/qwen3.8-27b` (sin razonamiento, `none`) | Usa una cuota distinta; es la tarea que más se repite |
 
-**Cuota gratuita** (tabla de [rate limits](https://console.groq.com/docs/rate-limits), por modelo): 30 pedidos/min, 1.000 pedidos/día, 8.000 tokens/min y 200.000 tokens/día. Groq aclara que los valores exactos de cada cuenta se ven en *Settings → Limits*.
+**Cuota gratuita** (tabla de [rate limits](https://console.groq.com/docs/rate-limits), por modelo): 10 pedidos/min, 100 pedidos/día, 8.000 tokens/min y 200.000 tokens/día (leído el 26/12/2026). Groq aclara que los valores exactos de cada cuenta se ven en *Settings → Limits*.
 
 Cómo se cuida la cuota:
 - Las tareas se reparten entre tres modelos, cada uno con su propia cuota.
@@ -31,7 +40,7 @@ Cómo se cuida la cuota:
 
 - Si la cuota del día se agota, el test y el informe siguen funcionando con reglas y el informe lo indica.
 
-Estimación (a medir con la cuenta real): **unas 15–25 evaluaciones completas por día** sin costo. Alcanza para pruebas con 20–30 estudiantes organizadas en tandas.
+Estimación (a medir con la cuenta real): **unas 15 evaluaciones completas por día** sin costo, y unas 10 más con el respaldo de Cloudflare. Alcanza para pruebas con 20–30 estudiantes organizadas en tandas.
 
 **Configuración** (`.env.local`):
 

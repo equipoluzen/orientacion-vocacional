@@ -18,11 +18,11 @@ const EDADES = [["15", "15"], ["16", "16"], ["17", "17"], ["18", "18"], ["otra",
 const ANIOS = [["3", "3.º"], ["4", "4.º"], ["5", "5.º"], ["6", "6.º"], ["egresado", "Ya terminé"], ["otro", "Otro"]] as const;
 const ZONAS = [["caba", "CABA"], ["gba_norte", "GBA Norte"], ["gba_oeste", "GBA Oeste"], ["gba_sur", "GBA Sur"], ["otra", "Otra zona"]] as const;
 
-export function Onboarding() {
-  return <Fresh><OnboardingForm /></Fresh>;
+export function Onboarding({ aiServices }: { aiServices: string }) {
+  return <Fresh><OnboardingForm aiServices={aiServices} /></Fresh>;
 }
 
-function OnboardingForm() {
+function OnboardingForm({ aiServices }: { aiServices: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [edad, setEdad] = useState<OnboardingData["edad"]>();
@@ -120,7 +120,7 @@ function OnboardingForm() {
                 <p className="text-[15.5px] font-semibold">Tus respuestas las lee una IA</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-muted)]">
                   Elige qué preguntarte según lo que vas contando y arma tus recomendaciones solo con carreras reales. Tus
-                  respuestas se envían a un servicio de IA (Groq) sin tu edad ni tu zona, solo para este análisis y nunca
+                  respuestas se envían a un servicio de IA ({aiServices}) sin tu edad ni tu zona, solo para este análisis y nunca
                   para publicidad. No escribas nombres, direcciones ni teléfonos.
                 </p>
               </div>

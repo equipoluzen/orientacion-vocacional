@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FlowShell } from "@/features/assessment/flow-shell";
+import { aiServices } from "@/server/ai/backup";
 
 export const metadata: Metadata = { title: "Cómo cuidamos tus datos" };
 
@@ -22,7 +23,7 @@ export default function Page() {
           <p>
             {ACCOUNTS ? "Mientras no tengas cuenta, tus" : "Tus"} respuestas quedan en tu navegador y se borran cuando cerrás la pestaña. Para calcular tu siguiente pregunta y tu informe las procesamos en nuestro servidor, sin guardarlas.
           </p>
-          <p>Tus respuestas las analiza una IA: se envían (sin tu edad ni tu zona) a un servicio de IA (Groq) únicamente para elegir las próximas preguntas y armar tus recomendaciones. Lo configuramos para que no las guarde. No las usamos para publicidad ni las vendemos.</p>
+          <p>Tus respuestas las analiza una IA: se envían (sin tu edad ni tu zona) a un servicio de IA ({aiServices()}) únicamente para elegir las próximas preguntas y armar tus recomendaciones. Lo configuramos para que no las guarde. No las usamos para publicidad ni las vendemos.</p>
           {ACCOUNTS ? (
             <p>La cuenta es opcional. Si creás una para guardar tus resultados, guardamos tu mail (para mandarte el código de acceso) y los informes que elijas guardar. Desde Mi recorrido podés descargar todos tus datos, borrar un informe o eliminar tu cuenta cuando quieras. Si tenés menos de 18, te pedimos que un adulto responsable sepa que la creás.</p>
           ) : (
