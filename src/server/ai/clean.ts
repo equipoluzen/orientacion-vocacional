@@ -55,10 +55,11 @@ export function toVoseo(text: string): string {
   }).join("");
 }
 
+/** Los campos *_id y *_ids son códigos del catálogo o del banco: si se corrigen ("practicas-…" → "practicás-…"), dejan de existir. */
 export function deepVoseo<T>(value: T): T {
   if (typeof value === "string") return toVoseo(value) as T;
   if (Array.isArray(value)) return value.map(deepVoseo) as T;
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, deepVoseo(v)])) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, /_ids?$/.test(k) ? v : deepVoseo(v)])) as T;
   return value;
 }
 

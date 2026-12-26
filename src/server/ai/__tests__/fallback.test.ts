@@ -53,6 +53,18 @@ describe("límite por minuto del plan gratis", () => {
     vi.mocked(console.error).mockRestore();
   });
 
+  it("si el principal está ocupado y el otro falla, espera al principal en lugar de rendirse", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    create.mockRejectedValueOnce(limit()).mockResolvedValueOnce({ choices: [{ message: { content: "" } }] }).mockResolvedValueOnce(ok);
+    const p = run("reasoning");
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect((await p).trace).toMatchObject({ ok: true, model: "grande" });
+    expect(models()).toEqual(["grande", "rapido", "grande"]);
+    vi.mocked(console.error).mockRestore();
+    vi.useRealTimers();
+  });
+
   it("si el pedido es más grande que el límite no insiste", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     create.mockRejectedValueOnce(limit("Request too large for model"));

@@ -119,7 +119,7 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
       misfits: r.misfits.slice(0, 3).map((x) => phrase(x, 240)),
       unknowns: r.unknowns.slice(0, 3).map((x) => phrase(x, 240)),
       related: r.related_career_ids
-        .filter((id) => id !== career.id)
+        .filter((id) => id !== career.id && CAREER_BY_ID.has(id))
         .slice(0, 3)
         .map((id) => ({ careerId: id, name: CAREER_BY_ID.get(id)!.name })),
       institutions: institutionsFor(career.id, input.context),

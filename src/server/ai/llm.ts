@@ -86,15 +86,21 @@ export const providerLLM: LLM = {
     // El helper genera un JSON Schema estricto (sin propiedades extra, todo requerido).
     const format = zodTextFormat(schema, prompt.id.replace(/[^a-z_]/gi, "_"));
 
-    // Respuesta vacía, cortada o que no cumple el esquema: se le pide una vez al otro modelo.
-    let badOutputs = 0;
+    // Respuesta vacía, cortada o que no cumple el esquema: ese modelo queda afuera y sigue el otro,
+    // aunque haya que esperar a que se libere.
+    const discarded = new Set<string>();
+    const busyUntil = new Map<string, number>();
     const tryOther = (why: string) => {
       console.error(`[ai] ${prompt.id} ${model}: ${why}`);
-      return ++badOutputs < models.length;
+      discarded.add(model);
+      return discarded.size < models.length;
     };
 
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      model = models[attempt % models.length];
+      const wait = (m: string) => Math.max(0, (busyUntil.get(m) ?? 0) - Date.now());
+      // El que esté libre (primero el principal); si están todos ocupados, el que se libere antes.
+      model = models.filter((m) => !discarded.has(m)).reduce((best, m) => (wait(m) < wait(best) ? m : best));
+      if (wait(model)) await sleep(wait(model));
       trace.model = model;
       try {
         const res = await client.chat.completions.create(
@@ -127,13 +133,13 @@ export const providerLLM: LLM = {
         const apiErr = err instanceof OpenAI.APIError ? err : null;
         const status = apiErr?.status;
         const message = err instanceof Error ? err.message : String(err);
-        if (status === 429 && attempt < ATTEMPTS - 1 && !tooLarge(message)) {
-          // Al terminar la vuelta de modelos (todos ocupados) recién se espera.
-          if (attempt % models.length === models.length - 1) await sleep(retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
-          continue;
+        const oversized = status === 413 || tooLarge(message);
+        if (status === 429 && !oversized) {
+          busyUntil.set(model, Date.now() + retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
+          if (attempt < ATTEMPTS - 1) continue;
         }
         // Groq avisa con 400 cuando el modelo no logró armar el JSON; un 5xx es del servicio.
-        const failedOutput = (status === 400 && /json|schema/i.test(message)) || (status !== undefined && status >= 500);
+        const failedOutput = (status === 400 && /json|schema/i.test(message)) || (status !== undefined && status >= 500) || (oversized && model !== main);
         if (failedOutput && tryOther(`${status} ${message.slice(0, 200)}`)) continue;
         console.error(`[ai] ${prompt.id} failed:`, status ?? "", message);
         return { data: null, trace };

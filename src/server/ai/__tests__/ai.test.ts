@@ -13,7 +13,7 @@ import { buildAIReport } from "../pipeline";
 import { ReportSchema } from "@/domain/report/schema";
 import { matcherSchema, toRecommendations } from "../career-matcher";
 import { planNextQuestion, plannerSchema } from "../question-planner";
-import { capWords, stripRefs, toVoseo } from "../clean";
+import { capWords, deepVoseo, stripRefs, toVoseo } from "../clean";
 
 const base: Onboarding = { edad: "17", anio: "5", zona: "caba", areasConocidas: [], aceptaIA: true };
 
@@ -55,6 +55,12 @@ describe("textos de la IA", () => {
     expect(toVoseo("Las cuentas, tus preguntas y las cocinas. Quizás creas que no.")).toBe("Las cuentas, tus preguntas y las cocinas. Quizás creas que no.");
     expect(toVoseo("Te fasciná descubrir lo que veás.")).toBe("Te fascina descubrir lo que veas.");
     expect(toVoseo("Contaste «tienes que venir» y hablaste de las armas.")).toBe("Contaste «tienes que venir» y hablaste de las armas.");
+  });
+  it("no toca los códigos de carreras ni de preguntas", () => {
+    const ids = [...CAREER_BY_ID.keys()];
+    const data = { career_id: "practicas-artisticas-contemporaneas", related_career_ids: ids, evidence_item_ids: QUESTION_BANK.map((i) => i.id) };
+    expect(deepVoseo(stripRefs(data))).toEqual(data);
+    expect(deepVoseo({ why: "Practicas mucho." })).toEqual({ why: "Practicás mucho." });
   });
   it("saca los giros que suponen el género", () => {
     expect(toVoseo("¿Estás dispuesto/a a viajar?")).toBe("¿Tenés ganas de viajar?");
