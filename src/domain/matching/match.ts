@@ -86,7 +86,7 @@ export function careerCore(name: string): string {
   return core.sort().join(" ") || name;
 }
 
-export type ScoredCareer = { career: Career; score: number; bestField: FieldAffinity };
+export type ScoredCareer = { career: Career; score: number; bestField: FieldAffinity; /** Tiene que ver con algo que escribió. */ mentioned?: boolean };
 
 export function scoreCareers(p: Profile): ScoredCareer[] {
   const fa = fieldAffinities(p);
@@ -108,8 +108,9 @@ export function scoreCareers(p: Profile): ScoredCareer[] {
 /**
  * Candidatas para la IA: las más afines + la mejor carrera de cada campo
  * que quedó afuera (para que la IA pueda proponer relaciones no obvias).
+ * Las relacionadas con lo que escribió (`mentioned`, por nombre) entran siempre, en lugar de las últimas.
  */
-export function selectCandidates(p: Profile, limit = 55): ScoredCareer[] {
+export function selectCandidates(p: Profile, limit = 55, mentioned: string[] = []): ScoredCareer[] {
   const ranked = scoreCareers(p);
   const out = ranked.slice(0, Math.round(limit * 0.7));
   const seenFields = new Set(out.flatMap((s) => s.career.fields));
@@ -124,7 +125,9 @@ export function selectCandidates(p: Profile, limit = 55): ScoredCareer[] {
     if (out.length >= limit) break;
     if (!out.includes(s)) out.push(s);
   }
-  return out;
+  const named = ranked.filter((s) => mentioned.includes(s.career.name));
+  const rest = out.filter((s) => !named.includes(s)).slice(0, limit - named.length);
+  return [...named.map((s) => ({ ...s, mentioned: true })), ...rest];
 }
 
 export function levelOf(x: number): AffinityLevel {

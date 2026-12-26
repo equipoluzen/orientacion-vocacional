@@ -2,6 +2,7 @@ import "server-only";
 import { buildProfile } from "@/domain/methodology/profile";
 import type { Onboarding, ResponseRecord } from "@/domain/methodology/types";
 import { careerCore, selectCandidates } from "@/domain/matching/match";
+import { mentionedCareers } from "@/domain/matching/mentions";
 import { buildReport, contextLabels } from "@/domain/report/build-report";
 import { digest, digestText, facetSnapshot } from "@/domain/report/digest";
 import type { AITrace, Report } from "@/domain/report/types";
@@ -52,7 +53,7 @@ export async function buildAIReport(
   const input = {
     profile: exploratory,
     digest: lines,
-    candidates: selectCandidates(profile, 26), // acotado: entrada + salida tienen que entrar en los 8000 tokens por minuto del plan gratis
+    candidates: selectCandidates(profile, 26, mentionedCareers(responses)), // acotado: entrada + salida tienen que entrar en los 8000 tokens por minuto del plan gratis
     context: profile.context,
     contextLabels: contextLabels(profile),
   };

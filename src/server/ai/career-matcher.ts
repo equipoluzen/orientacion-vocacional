@@ -48,7 +48,7 @@ export type MatchInput = {
 
 function candidateLine(s: ScoredCareer) {
   const fields = s.career.fields.map((f) => FIELD_NAME.get(f)).join(" / ");
-  return `${s.career.id} · ${s.career.name} · áreas: ${fields} · referencia: ${s.score.toFixed(2)}`;
+  return `${s.career.id} · ${s.career.name} · áreas: ${fields} · referencia: ${s.score.toFixed(2)}${s.mentioned ? " · RELACIONADA CON ALGO QUE ESCRIBIÓ" : ""}`;
 }
 
 export async function matchCareers(llm: LLM, input: MatchInput, budgetMs?: number): Promise<LLMResult<Recommendation[]>> {

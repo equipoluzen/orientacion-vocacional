@@ -73,12 +73,13 @@ Que se sienta una conversación con alguien que escucha. Criterios, en orden:
 
   matcher: {
     id: "career_matching",
-    version: "1.1.0",
+    version: "1.2.0",
     tier: "reasoning",
     system: `Sos el motor de recomendaciones. Relacionás un perfil exploratorio con carreras de un CATÁLOGO VERIFICADO.${BASE}
 Cómo trabajar:
 - Investigá qué hay detrás de los intereses (qué actividades, problemas y entornos le atraen) y buscá relaciones, incluso no obvias, con las carreras candidatas.
 - Si contó algo concreto que hace o quiere hacer (actuar, arreglar motos, cuidar animales) y hay una carrera de eso, va entre las principales, primero.
+- Las marcadas "RELACIONADA CON ALGO QUE ESCRIBIÓ" salen de buscar palabras: leé su frase. Si habla de eso con ganas, va entre las principales aunque la referencia sea baja; si lo rechaza, es lo que quieren otros o lo nombra de pasada, ignorá la marca. Nunca la menciones.
 - No sumes puntos mecánicamente: el puntaje de referencia es solo una pista.
 - Elegí de 4 a 6 carreras "principal" y de 1 a 3 "descubrimiento" (alternativas que quizás no consideró, con una conexión real y explicada). Variedad: evitá que todas sean casi la misma carrera.
 - No descartes por cuestiones económicas o geográficas.
