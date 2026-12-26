@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "../catalog/catalog";
 import { selectCandidates } from "../matching/match";
-import { MENTION_CAREERS, mentionedCareers } from "../matching/mentions";
+import { MENTION_CAREERS, mentionedCareers, statedCareers } from "../matching/mentions";
+import { buildReport } from "../report/build-report";
 import { buildProfile } from "../methodology/profile";
 import type { Onboarding, ResponseRecord } from "../methodology/types";
 
@@ -54,5 +55,38 @@ describe("carreras relacionadas con lo que escribió", () => {
   it("no confunde palabras parecidas y no inventa con textos vacíos", () => {
     expect(mentionedCareers([text("a", "me pongo las remeras y me gusta el motivo"), text("b", "nose"), text("c", "perro")])).toEqual(["Veterinaria"]);
     expect(mentionedCareers([])).toEqual([]);
+  });
+});
+
+describe("informe sin IA", () => {
+  it("lo que contó dos veces va primero, citado con sus palabras", () => {
+    const { principal } = buildReport(real, onboarding);
+    expect(principal[0].name).toBe("Veterinaria");
+    expect(principal[0].evidence[0].answer).toContain("perros del barrio");
+    expect(principal[0].evidence.map((e) => e.itemId)).not.toContain("frase-enoja");
+    expect(principal.length).toBeLessThanOrEqual(6);
+    const order = ["muy_marcada", "clara", "posible", "exploratoria"];
+    const levels = principal.map((r) => order.indexOf(r.level));
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+  });
+
+  it("si lo contó una sola vez queda entre las tres primeras", () => {
+    const once = real.map((r) => (r.itemId === "op-relato" ? text("op-relato", "mirar series") : r));
+    expect(buildReport(once, onboarding).principal.slice(0, 3).map((r) => r.name)).toContain("Veterinaria");
+  });
+
+  it("no toma lo que quieren otros, lo que rechaza ni las preguntas de enojo", () => {
+    expect(statedCareers([
+      text("open-martes", "Mi viejo quiere que sea abogado como él"),
+      text("op-relato", "Antes iba a teatro pero me aburrió"),
+      text("frase-horas", "no me gusta cocinar"),
+      text("frase-enoja", "que maltraten a un perro"),
+      text("frase-esperan", "medicina"),
+      text("frase-admiro", "mi tía, es arquitecta"),
+    ])).toEqual([]);
+  });
+
+  it("no toma nada de un texto que sugiere malestar", () => {
+    expect(mentionedCareers([text("op-relato", "mi perro, pero no quiero vivir más")])).toEqual([]);
   });
 });

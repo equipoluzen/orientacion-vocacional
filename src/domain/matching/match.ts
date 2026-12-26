@@ -16,6 +16,7 @@ import type { Context, Onboarding, ResponseRecord } from "../methodology/types";
 import { CATALOG, CAREER_BY_ID, INSTITUTION_BY_ID, programsOf, type Career } from "../catalog/catalog";
 import { STUDY_FIELDS, type StudyField } from "../catalog/study-fields";
 import type { AffinityLevel, EvidenceRef, InstitutionOffer, Recommendation } from "../report/types";
+import { statedCareers } from "./mentions";
 import { resolveItemById } from "./resolve";
 
 const PERSONAL: DimensionId[] = ["intereses", "personalidad", "motivaciones", "valores", "estilo_vida"];
@@ -252,6 +253,20 @@ export function deterministicRecommendations(
     principal.push(s);
   }
 
+  // Lo que escribió con sus palabras no se pierde por puntaje (D48): si lo contó dos veces va primero; si no, entre las tres primeras.
+  const stated = new Map<string, string[]>();
+  for (const { name, itemIds } of statedCareers(responses).reverse()) {
+    const s = all.find((x) => x.career.name === name);
+    if (!s) continue;
+    stated.set(s.career.id, itemIds);
+    const at = principal.findIndex((x) => careerCore(x.career.name) === careerCore(name));
+    const to = itemIds.length > 1 ? 0 : 2;
+    if (at >= 0 && at <= to) continue;
+    if (at >= 0) principal.splice(at, 1);
+    principal.splice(to, 0, s);
+  }
+  principal.splice(6);
+
   const topInterests = new Set(
     Object.values(p.facets)
       .filter((f) => FACETS[f.key].dimension === "intereses")
@@ -277,6 +292,12 @@ export function deterministicRecommendations(
     const c = s.bestField.contributions;
     const reasons = c.filter((r) => r.weight > 0.05).sort((a, b) => b.weight - a.weight).slice(0, 4);
     const misfits = c.filter((r) => r.weight < -0.05).sort((a, b) => a.weight - b.weight).slice(0, 3);
+    const wrote = stated.get(s.career.id);
+    const quotes: EvidenceRef[] = (wrote ?? []).slice(0, 2).flatMap((itemId) => {
+      const answer = responses.find((r) => r.itemId === itemId)?.answer;
+      const it = resolveItemById(itemId, responses);
+      return answer?.kind === "text" && it ? [{ itemId, prompt: itemText(it), answer: answer.text, note: "Lo contaste con tus palabras." }] : [];
+    });
     const unexplored = (Object.entries(s.bestField.field.profile) as [FacetKey, number][])
       .filter(([k, w]) => w >= 0.6 && p.facets[k].evidence.length === 0)
       .map(([k]) => FACETS[k].label);
@@ -288,8 +309,8 @@ export function deterministicRecommendations(
       why:
         kind === "descubrimiento"
           ? `No está entre tus intereses más marcados, pero se conecta con ${reasons.map((r) => r.label).slice(0, 2).join(" y ")}.`
-          : `Se relaciona con ${reasons.map((r) => r.label).slice(0, 3).join(", ")}.`,
-      evidence: evidenceFor(reasons, p, responses),
+          : [wrote && "Tiene que ver con algo que escribiste.", reasons.length && `Se relaciona con ${reasons.map((r) => r.label).slice(0, 3).join(", ")}.`].filter(Boolean).join(" "),
+      evidence: [...quotes, ...evidenceFor(reasons, p, responses).filter((e) => !wrote?.includes(e.itemId))].slice(0, 3),
       matchingInterests: reasons.map((r) => r.label),
       activities: [],
       misfits: misfits.map((r) => `Suele ir de la mano de ${r.label}, y tus respuestas fueron por otro lado.`),
@@ -300,5 +321,10 @@ export function deterministicRecommendations(
     };
   };
 
-  return { principal: capLevels(principal.map((s) => toRec(s, "principal"))), discovery: discovery.map((s) => toRec(s, "descubrimiento")) };
+  const recs = principal.map((s) => toRec(s, "principal"));
+  // Una que subió por lo que escribió no puede mostrar menos afinidad que la que le sigue.
+  for (let i = recs.length - 2; i >= 0; i--) {
+    if (stated.has(recs[i].careerId) && LEVELS.indexOf(recs[i].level) > LEVELS.indexOf(recs[i + 1].level)) recs[i].level = recs[i + 1].level;
+  }
+  return { principal: capLevels(recs), discovery: discovery.map((s) => toRec(s, "descubrimiento")) };
 }
