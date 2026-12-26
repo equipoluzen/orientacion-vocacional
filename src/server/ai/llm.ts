@@ -65,6 +65,14 @@ export function tooLarge(message: string): boolean {
   return /request too large|exceed the enforced limit/i.test(message);
 }
 
+function parseJson(raw: string | null | undefined): unknown {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const providerLLM: LLM = {
   async run<T>(prompt: Prompt, input: string, schema: z.ZodType<T>, opts: { timeoutMs?: number } = {}): Promise<LLMResult<T>> {
     const { model: main, effort } = modelFor(prompt.tier);
@@ -77,6 +85,13 @@ export const providerLLM: LLM = {
 
     // El helper genera un JSON Schema estricto (sin propiedades extra, todo requerido).
     const format = zodTextFormat(schema, prompt.id.replace(/[^a-z_]/gi, "_"));
+
+    // Respuesta vacía, cortada o que no cumple el esquema: se le pide una vez al otro modelo.
+    let badOutputs = 0;
+    const tryOther = (why: string) => {
+      console.error(`[ai] ${prompt.id} ${model}: ${why}`);
+      return ++badOutputs < models.length;
+    };
 
     for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
       model = models[attempt % models.length];
@@ -102,9 +117,11 @@ export const providerLLM: LLM = {
           { timeout: opts.timeoutMs ?? 45_000 },
         );
         const raw = res.choices[0]?.message?.content;
-        if (!raw) return { data: null, trace };
-        const parsed = schema.safeParse(JSON.parse(raw));
-        if (!parsed.success) return { data: null, trace };
+        const parsed = schema.safeParse(parseJson(raw));
+        if (!parsed.success) {
+          if (tryOther(`respuesta inválida (${res.choices[0]?.finish_reason ?? "vacía"})`)) continue;
+          return { data: null, trace };
+        }
         return { data: deepVoseo(stripRefs(parsed.data)), trace: { ...trace, ok: true } };
       } catch (err) {
         const apiErr = err instanceof OpenAI.APIError ? err : null;
@@ -115,6 +132,9 @@ export const providerLLM: LLM = {
           if (attempt % models.length === models.length - 1) await sleep(retryDelayMs(apiErr?.headers?.get?.("retry-after"), message));
           continue;
         }
+        // Groq avisa con 400 cuando el modelo no logró armar el JSON; un 5xx es del servicio.
+        const failedOutput = (status === 400 && /json|schema/i.test(message)) || (status !== undefined && status >= 500);
+        if (failedOutput && tryOther(`${status} ${message.slice(0, 200)}`)) continue;
         console.error(`[ai] ${prompt.id} failed:`, status ?? "", message);
         return { data: null, trace };
       }

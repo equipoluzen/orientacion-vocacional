@@ -51,12 +51,12 @@ export function WordCloud({ words }: { words: CloudWord[] }) {
     <figure className="print-break">
       <ul className="mx-auto flex max-w-[560px] flex-wrap justify-center gap-2.5">
         {top.map((w, i) => (
-          <li key={w.text} className={`rounded-xl px-4 py-2 text-[20px] font-medium sm:text-[22px] ${i < 3 ? "bg-mint/18 text-mint" : "text-frost/85"}`}>
+          <li key={w.text} className={`rounded-xl px-4 py-2 text-[20px] font-medium sm:text-[22px] ${i < 3 ? "print-mark bg-mint/18 text-mint" : "text-frost/85"}`}>
             {w.own ? `“${w.text}”` : w.text}
           </li>
         ))}
       </ul>
-      <figcaption className="mt-5 text-center text-[14px] text-[var(--text-muted)]">Con fondo, lo que más se notó en tus respuestas.</figcaption>
+      <figcaption className="mt-5 text-center text-[14px] text-[var(--text-muted)] print:hidden">Con fondo, lo que más se notó en tus respuestas.</figcaption>
     </figure>
   );
 }

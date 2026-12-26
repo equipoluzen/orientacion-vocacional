@@ -28,7 +28,6 @@ function OnboardingForm() {
   const [edad, setEdad] = useState<OnboardingData["edad"]>();
   const [anio, setAnio] = useState<OnboardingData["anio"]>();
   const [zona, setZona] = useState<OnboardingData["zona"]>();
-  const [aceptaIA, setAceptaIA] = useState(true);
   const [entiende, setEntiende] = useState(false);
   const [adultoSabe, setAdultoSabe] = useState(false);
   const [me] = useMe();
@@ -38,7 +37,7 @@ function OnboardingForm() {
   const canNext = [Boolean(edad && anio), Boolean(zona), entiende && (!needsGuardian || adultoSabe)][step];
 
   function start() {
-    const ia = STATIC_MODE ? false : aceptaIA;
+    const ia = !STATIC_MODE; // siempre con IA (D42); la demo estática no tiene servidor
     saveSession({
       onboarding: { edad: edad!, anio: anio!, zona: zona!, areasConocidas: [], // se preguntan al final (AreasStep)
         aceptaIA: ia },
@@ -117,17 +116,14 @@ function OnboardingForm() {
                 dispositivo.
               </p>
             ) : (
-            <label className="glass mt-7 flex cursor-pointer gap-4 rounded-[var(--radius-panel)] p-5">
-                <input type="checkbox" checked={aceptaIA} onChange={(e) => setAceptaIA(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-sky)]" />
-                <span>
-                  <span className="block text-[15.5px] font-semibold">Usar IA para analizar mis respuestas</span>
-                  <span className="mt-1 block text-[14px] leading-relaxed text-[var(--text-muted)]">
-                    La IA adapta las preguntas a lo que vas contando y arma tus recomendaciones eligiendo solo entre carreras
-                    reales. Tus respuestas se envían a un servicio de IA (Groq) sin tu edad, tu zona ni nada que te identifique, solo para este
-                    análisis y nunca para publicidad. Si no lo activás, funciona igual con reglas fijas.
-                  </span>
-                </span>
-              </label>
+              <div className="glass mt-7 rounded-[var(--radius-panel)] p-5">
+                <p className="text-[15.5px] font-semibold">Tus respuestas las lee una IA</p>
+                <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-muted)]">
+                  Elige qué preguntarte según lo que vas contando y arma tus recomendaciones solo con carreras reales. Tus
+                  respuestas se envían a un servicio de IA (Groq) sin tu edad ni tu zona, solo para este análisis y nunca
+                  para publicidad. No escribas nombres, direcciones ni teléfonos.
+                </p>
+              </div>
             )}
 
             {inPilot && (
@@ -148,7 +144,7 @@ function OnboardingForm() {
             <label className="mt-3 flex cursor-pointer gap-4 rounded-[var(--radius-panel)] border border-white/12 p-5">
               <input type="checkbox" checked={entiende} onChange={(e) => setEntiende(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-sky)]" />
               <span className="text-[15px] leading-relaxed">
-                Entiendo que es una herramienta para explorar, no un diagnóstico psicológico ni una respuesta cerrada.{" "}
+                {STATIC_MODE ? "Entiendo" : "Entiendo que una IA va a leer mis respuestas y"} que es una herramienta para explorar, no un diagnóstico psicológico ni una respuesta cerrada.{" "}
                 <Link href="/privacidad" target="_blank" className="underline decoration-white/30 underline-offset-4">
                   Cómo cuidamos tus datos
                 </Link>

@@ -291,7 +291,7 @@ export const QUESTION_BANK: Item[] = [
     o("h", "Convencer a los padres de alguien", { "mod.persuadir": 1.2, "hab.verbal": 0.4 }),
   ], { left: "A otro", right: "A mí" }),
   scenario("hab-apagon", "habilidades", "Se corta la luz en medio de un cumpleaños. ¿Qué hacés sin que nadie te lo pida?", [
-    o("a", "Voy a mirar el tablero", { "hab.manual": 1.2, "mod.construir": 0.6 }),
+    o("a", "Voy a mirar el tablero de la luz", { "hab.manual": 1.2, "mod.construir": 0.6 }),
     o("b", "Me pongo a contar algo para entretener", { "hab.verbal": 1.2, "vida.publico": 0.5 }),
     o("c", "Me fijo quién se asustó", { "hab.interpersonal": 1.2, "mod.ayudar": 0.6 }),
     o("d", "Hago sombras con la linterna", { "hab.visual": 1.2, "mod.crear": 0.6 }),

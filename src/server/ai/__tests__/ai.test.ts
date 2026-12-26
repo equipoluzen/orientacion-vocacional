@@ -51,7 +51,14 @@ function fakeLLM(handlers: Record<string, (schema: z.ZodType<unknown>) => unknow
 describe("textos de la IA", () => {
   it("pasa a voseo sin tocar citas ni sustantivos", () => {
     expect(toVoseo("Tú puedes armar algo; si armas bandas, sueles cantar.")).toBe("Vos podés armar algo; si armás bandas, solés cantar.");
+    expect(toVoseo("Cocinas para muchos y observas el detalle. Cuando cuentas algo, dedicas tiempo.")).toBe("Cocinás para muchos y observás el detalle. Cuando contás algo, dedicás tiempo.");
+    expect(toVoseo("Las cuentas, tus preguntas y las cocinas. Quizás creas que no.")).toBe("Las cuentas, tus preguntas y las cocinas. Quizás creas que no.");
+    expect(toVoseo("Te fasciná descubrir lo que veás.")).toBe("Te fascina descubrir lo que veas.");
     expect(toVoseo("Contaste «tienes que venir» y hablaste de las armas.")).toBe("Contaste «tienes que venir» y hablaste de las armas.");
+  });
+  it("saca los giros que suponen el género", () => {
+    expect(toVoseo("¿Estás dispuesto/a a viajar?")).toBe("¿Tenés ganas de viajar?");
+    expect(toVoseo("¿Te sentís cómodo con la carga? Te sentís atraído por la mezcla.")).toBe("¿Te sentís a gusto con la carga? Te atrae la mezcla.");
   });
   it("acorta por oración completa", () => {
     expect(capWords("Uno dos tres.\n\nCuatro cinco. Seis siete ocho.", 5)).toBe("Uno dos tres. Cuatro cinco.");
@@ -80,13 +87,14 @@ describe("C · matching con IA", () => {
   it("completa instituciones desde el catálogo y deduplica", () => {
     const rec = {
       career_id: ids[0], kind: "principal" as const, level: "clara" as const, why: "Porque sí.",
-      evidence: [{ item_id: items[0], note: "Lo dijiste." }], matching_interests: ["crear"],
+      evidence: [{ item_id: items[0], note: "cuidas gatos, lo que indica interés por la biología." }], matching_interests: ["crear"],
       activities: ["proyectos"], misfits: [], unknowns: [], related_career_ids: [ids[1]],
     };
     const out = toRecommendations({ recommendations: [rec, rec] }, { digest: digest(responses), context: profile.context });
     expect(out).toHaveLength(1);
     expect(out[0].institutions.length).toBeGreaterThan(0);
     expect(out[0].name).toBe(CAREER_BY_ID.get(ids[0])!.name);
+    expect(out[0].evidence[0].note).toBe("Cuidas gatos.");
     expect(out[0].evidence[0].prompt.length).toBeGreaterThan(0);
   });
 });
@@ -149,7 +157,7 @@ describe("pipeline del informe", () => {
     expect(report.engine.mode).toBe("reglas");
     expect(report.engine.note).toBeTruthy();
     expect(report.principal.length).toBeGreaterThanOrEqual(3);
-    expect(report.engine.trace.map((t) => t.task)).toEqual(["profile_synthesis", "career_matching", "report_writer"]);
+    expect(report.engine.trace.map((t) => t.task)).toEqual(["profile_synthesis", "career_matching", "career_matching", "report_writer"]);
   });
 
   it("con IA usa sus elecciones y registra modelo y versión de prompt", async () => {

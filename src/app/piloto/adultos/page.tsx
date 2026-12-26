@@ -35,7 +35,7 @@ export default function Page() {
                 {ACCOUNTS ? ", salvo que la persona elija crear una cuenta para guardarlas." : ". El informe se puede descargar en PDF, que queda solo en el dispositivo."}
               </li>
               <li>Para mejorar la herramienta se registra, de forma anónima, el tiempo y el avance (por ejemplo, en qué pregunta se dejó el test). Nunca el contenido de las respuestas.</li>
-              <li>Si se activa el análisis con IA, las respuestas se envían a un servicio de IA (Groq) sin edad, zona ni datos que identifiquen, configurado para no guardarlas.</li>
+              <li>Las respuestas las analiza una IA: se envían a un servicio (Groq) sin la edad ni la zona, configurado para no guardarlas.</li>
               <li>Nada se usa para publicidad ni se vende.</li>
             </ul>
           </Section>

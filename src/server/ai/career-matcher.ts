@@ -2,10 +2,10 @@ import "server-only";
 import { z } from "zod";
 import { CAREER_BY_ID } from "@/domain/catalog/catalog";
 import { STUDY_FIELDS } from "@/domain/catalog/study-fields";
-import { careerCore, institutionsFor, pendingFor, type ScoredCareer } from "@/domain/matching/match";
+import { capLevels, careerCore, institutionsFor, pendingFor, type ScoredCareer } from "@/domain/matching/match";
 import type { Context } from "@/domain/methodology/types";
 import type { DigestLine } from "@/domain/report/digest";
-import type { ExploratoryProfile, Recommendation } from "@/domain/report/types";
+import { AFFINITY, type ExploratoryProfile, type Recommendation } from "@/domain/report/types";
 import type { LLM, LLMResult } from "./llm";
 import { PROMPTS } from "./prompts";
 
@@ -76,12 +76,17 @@ export async function matchCareers(llm: LLM, input: MatchInput): Promise<LLMResu
   );
   if (!res.data) return { data: null, trace: res.trace };
   const recs = toRecommendations(res.data, input);
-  const principal = recs.filter((r) => r.kind === "principal");
-  if (principal.length < 3) return { data: null, trace: { ...res.trace, ok: false } };
+  if (!recs.some((r) => r.kind === "principal")) return { data: null, trace: { ...res.trace, ok: false } };
   return { data: recs, trace: res.trace };
 }
 
 const s = (x: string, n: number) => x.replace(/\s+/g, " ").trim().slice(0, n);
+/** Lo mismo, para frases que se muestran sueltas. */
+const phrase = (x: string, n: number) => { const t = s(x, n); return t.charAt(0).toUpperCase() + t.slice(1); };
+
+/** "Cuidás gatos, lo que indica interés por…": queda lo que contó, sin la coletilla que lo interpreta. */
+const noteOnly = (x: string) =>
+  x.replace(/[,;.]\s*(?:lo (?:que|cual) |eso |que )?(?:indica|muestra|demuestra|refleja|sugiere|señala|evidencia|indicando|mostrando|demostrando|reflejando|señalando|sugiriendo)(?![\p{L}]).*$/iu, ".");
 
 /** Exportada para tests: valida, deduplica y completa con datos del catálogo. */
 export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "digest" | "context">): Recommendation[] {
@@ -107,12 +112,12 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
         .slice(0, 4)
         .map((e) => {
           const d = byItem.get(e.item_id)!;
-          return { itemId: e.item_id, prompt: d.prompt, answer: d.short ?? d.answer, note: s(e.note, 240) };
+          return { itemId: e.item_id, prompt: d.prompt, answer: d.short ?? d.answer, note: phrase(noteOnly(e.note), 240) };
         }),
       matchingInterests: r.matching_interests.slice(0, 5).map((x) => s(x, 80)),
-      activities: r.activities.slice(0, 4).map((x) => s(x, 120)),
-      misfits: r.misfits.slice(0, 3).map((x) => s(x, 240)),
-      unknowns: r.unknowns.slice(0, 3).map((x) => s(x, 240)),
+      activities: r.activities.slice(0, 4).map((x) => phrase(x, 120)),
+      misfits: r.misfits.slice(0, 3).map((x) => phrase(x, 240)),
+      unknowns: r.unknowns.slice(0, 3).map((x) => phrase(x, 240)),
       related: r.related_career_ids
         .filter((id) => id !== career.id)
         .slice(0, 3)
@@ -121,5 +126,8 @@ export function toRecommendations(out: MatcherOut, input: Pick<MatchInput, "dige
       pendingData: pendingFor(career.id),
     });
   }
-  return recs;
+  // Si todo es "muy marcada", el nivel no dice nada: mismo tope que en las reglas, y de más a menos afinidad.
+  const order = Object.keys(AFFINITY);
+  const byLevel = (a: Recommendation, b: Recommendation) => order.indexOf(a.level) - order.indexOf(b.level);
+  return capLevels([...recs].sort(byLevel));
 }

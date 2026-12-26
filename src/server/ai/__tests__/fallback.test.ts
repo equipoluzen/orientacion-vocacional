@@ -36,6 +36,23 @@ describe("límite por minuto del plan gratis", () => {
     expect((await run("fast")).trace).toMatchObject({ ok: true, model: "grande" });
   });
 
+  it("si la respuesta llega cortada, prueba una vez con el otro", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    create.mockResolvedValueOnce({ choices: [{ message: { content: '{"a":"cort' }, finish_reason: "length" }] }).mockResolvedValueOnce(ok);
+    expect((await run("reasoning")).trace).toMatchObject({ ok: true, model: "rapido" });
+  });
+
+  it("si el modelo no logra armar el JSON, prueba una vez con el otro y no insiste más", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const bad = () => new (OpenAI.APIError as unknown as new (s: number, m: string) => Error)(400, "Failed to validate JSON");
+    create.mockRejectedValueOnce(bad()).mockResolvedValueOnce(ok);
+    expect((await run("reasoning")).data).toEqual({ a: "listo" });
+    create.mockRejectedValueOnce(bad()).mockRejectedValueOnce(bad());
+    expect((await run("reasoning")).data).toBeNull();
+    expect(create).toHaveBeenCalledTimes(4);
+    vi.mocked(console.error).mockRestore();
+  });
+
   it("si el pedido es más grande que el límite no insiste", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     create.mockRejectedValueOnce(limit("Request too large for model"));

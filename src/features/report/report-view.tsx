@@ -92,12 +92,6 @@ function SessionReport() {
     };
   }, [router]);
 
-  useEffect(() => {
-    const open = () => document.querySelectorAll("details").forEach((d) => (d.open = true));
-    window.addEventListener("beforeprint", open);
-    return () => window.removeEventListener("beforeprint", open);
-  }, []);
-
   if (!report) {
     return (
       <main className="relative grid min-h-[100svh] place-items-center px-5 text-center">

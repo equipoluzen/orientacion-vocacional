@@ -137,7 +137,7 @@ export function levelOf(x: number): AffinityLevel {
 const LEVELS: AffinityLevel[] = ["muy_marcada", "clara", "posible", "exploratoria"];
 
 /** El nivel sirve para comparar: como mucho dos "muy marcadas" y dos "claras"; el resto baja un escalón. */
-function capLevels(recs: Recommendation[]): Recommendation[] {
+export function capLevels(recs: Recommendation[]): Recommendation[] {
   const used = new Map<AffinityLevel, number>();
   return recs.map((r) => {
     let level = r.level;
@@ -289,7 +289,7 @@ export function deterministicRecommendations(
       evidence: evidenceFor(reasons, p, responses),
       matchingInterests: reasons.map((r) => r.label),
       activities: [],
-      misfits: misfits.map((r) => `Suele pedir ${r.label}, y tus respuestas fueron por otro lado.`),
+      misfits: misfits.map((r) => `Suele ir de la mano de ${r.label}, y tus respuestas fueron por otro lado.`),
       unknowns: unexplored.map((u) => `Cómo te llevás con ${u}.`),
       related: relatedCareers(s.career.id, ranked),
       institutions: institutionsFor(s.career.id, p.context),

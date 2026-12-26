@@ -1,7 +1,7 @@
 import "server-only";
 import { buildProfile } from "@/domain/methodology/profile";
 import type { Onboarding, ResponseRecord } from "@/domain/methodology/types";
-import { selectCandidates } from "@/domain/matching/match";
+import { careerCore, selectCandidates } from "@/domain/matching/match";
 import { buildReport, contextLabels } from "@/domain/report/build-report";
 import { digest, digestText, facetSnapshot } from "@/domain/report/digest";
 import type { AITrace, Report } from "@/domain/report/types";
@@ -27,6 +27,8 @@ export async function buildAIReport(
   const itemIds = lines.map((l) => l.itemId) as [string, ...string[]];
   if (!itemIds.length) return { ...base, engine: { mode: "reglas", note: "Sin respuestas suficientes para la IA.", trace } };
 
+  const startedAt = Date.now();
+
   // A · Perfil exploratorio
   const a = await synthesizeProfile(llm, { digest: digestText(lines), facets: facetSnapshot(profile), itemIds });
   trace.push(a.trace);
@@ -38,16 +40,27 @@ export async function buildAIReport(
   };
 
   // C · Recomendaciones sobre candidatas del catálogo
-  const c = await matchCareers(llm, {
+  const input = {
     profile: exploratory,
     digest: lines,
     candidates: selectCandidates(profile, 26), // acotado: entrada + salida tienen que entrar en los 8000 tokens por minuto del plan gratis
     context: profile.context,
     contextLabels: contextLabels(profile),
-  });
+  };
+  let c = await matchCareers(llm, input);
   trace.push(c.trace);
+  // Es la parte que más importa que salga con IA: si falló y queda tiempo (tope de la ruta: 150 s), va otra vez.
+  if (!c.data && Date.now() - startedAt < 45_000) {
+    c = await matchCareers(llm, input);
+    trace.push(c.trace);
+  }
 
-  const principal = c.data?.filter((r) => r.kind === "principal") ?? base.principal;
+  let principal = c.data?.filter((r) => r.kind === "principal") ?? base.principal;
+  // Si la IA eligió menos de tres, se completan con las de las reglas en lugar de tirar su elección.
+  if (principal.length < 3) {
+    const used = new Set(c.data?.map((r) => careerCore(r.name)));
+    principal = [...principal, ...base.principal.filter((r) => !used.has(careerCore(r.name)))].slice(0, 4);
+  }
   const discovery = c.data?.filter((r) => r.kind === "descubrimiento") ?? base.discovery;
 
   // D · Textos del informe
@@ -66,7 +79,7 @@ export async function buildAIReport(
     closing: d.data?.closing,
     engine: {
       mode: c.data ? "ia" : "reglas",
-      note: allOk ? undefined : "Parte del análisis con IA no estuvo disponible; se completó con reglas.",
+      note: allOk ? undefined : c.data ? "El perfil se completó con las reglas del sistema." : "Esta vez la IA no respondió a tiempo.",
       trace,
     },
   };

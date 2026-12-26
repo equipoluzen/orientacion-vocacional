@@ -91,3 +91,11 @@
 - Se ajustaron cuatro opciones audiovisuales del banco sin subir la versión de la metodología (no cambia la estructura ni pide migración).
 
 **D41 · La IA elige preguntas, no las escribe (24/12/2026).** En el piloto, la IA armó preguntas que no se entendían, aun con los filtros de D39 y D40. Ahora solo elige cuál del banco conviene en cada punto de control. Se pierde que cite algo que la persona contó dentro de una pregunta; a cambio, todo lo que se lee está escrito y revisado. Los recorridos viejos con preguntas generadas se siguen pudiendo abrir.
+
+**D42 · Siempre con IA (25/12/2026).** Pedido de Santi: no tiene sentido ofrecer el recorrido sin IA. Se saca la casilla de la entrada. En su lugar hay un aviso que se lee antes de empezar (qué hace, a qué servicio van las respuestas, que no escriban nombres ni teléfonos) y la casilla de siempre dice "Entiendo que una IA va a leer mis respuestas". Las reglas quedan solo como red si la IA no responde. Si una respuesta de la IA llega cortada o mal armada se prueba con el otro modelo, y la elección de carreras se intenta otra vez si queda tiempo. La demo estática sigue sin IA porque no tiene servidor.
+
+**D43 · PDF y textos del informe (25/12/2026).** Diez perfiles nuevos con IA real y el PDF revisado hoja por hoja.
+- *PDF.* Cada carrera ocupaba una hoja y quedaban títulos sueltos: 17 páginas. Ahora las tarjetas se parten entre bloques, con nombre y fecha arriba; la lista de sedes no se imprime (no sabemos en cuál se dicta cada carrera).
+- *Textos.* Más formas de "tú" pasan a voseo ("explicas", "dedicas"), se sacan giros que suponen el género ("dispuesto/a", "cómodo"), las notas le hablan a la persona, y no se dice nada de sueldos ni horarios.
+- *Niveles.* También con IA, como mucho dos "muy marcadas" y dos "claras".
+- *Banco.* "Voy a mirar el tablero" pasa a "el tablero de la luz": la IA lo leía como un juego de mesa.

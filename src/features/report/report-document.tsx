@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Horizon } from "@/components/ui/horizon";
 import { Wordmark } from "@/components/ui/wordmark";
@@ -34,6 +34,12 @@ export function ReportDocument({
   journeyLink?: boolean;
 }) {
   const p = report.profile;
+  // El PDF lleva todo desplegado.
+  useEffect(() => {
+    const open = () => document.querySelectorAll("details").forEach((d) => (d.open = true));
+    window.addEventListener("beforeprint", open);
+    return () => window.removeEventListener("beforeprint", open);
+  }, []);
   const models = [...new Set(report.engine.trace.filter((t) => t.ok).map((t) => t.model))];
   const card = (r: Recommendation, open = false) => (
     <CareerCard key={r.careerId} r={r} open={open} favorites={favorites} link={careerLinks} />
@@ -42,7 +48,7 @@ export function ReportDocument({
   return (
     <main className="relative">
       {/* ─────────── Encabezado ─────────── */}
-      <section className="print-plain relative overflow-hidden px-5 pb-44 pt-6 sm:px-8 sm:pb-56">
+      <section className="print-plain relative overflow-hidden px-5 pb-44 pt-6 sm:px-8 sm:pb-56 print:p-0">
         <Horizon intensity={1} className="no-print" />
         <header className="no-print relative z-10 mx-auto flex max-w-4xl items-center justify-between gap-4">
           <Wordmark />
@@ -52,22 +58,26 @@ export function ReportDocument({
             <Button variant="ghost" className="px-0" onClick={() => window.print()} aria-label="Descargar PDF"><span className="hidden sm:inline">Descargar&nbsp;</span>PDF</Button>
           </div>
         </header>
-        <div className="relative z-10 mx-auto max-w-4xl pt-16 sm:pt-24">
+        <div className="relative z-10 mx-auto max-w-4xl pt-16 sm:pt-24 print:pt-0">
+          <p className="mb-8 hidden justify-between border-b border-white/12 pb-3 text-[14px] print:flex">
+            <span className="font-semibold">Luzen</span>
+            <span>{new Date(report.generatedAt).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}</span>
+          </p>
           <p className="text-[14px] text-[var(--text-muted)]">{eyebrow}</p>
           <h1 className="display mt-2 text-[40px] sm:text-[64px]">Lo que fuiste contando</h1>
           <p className="voice mt-8 max-w-[34ch] text-[25px] leading-[1.3] sm:text-[30px]">{p.summary}</p>
         </div>
       </section>
-      <div className="print-plain mx-auto max-w-4xl px-5 pb-24 sm:px-8">
+      <div className="print-plain mx-auto max-w-4xl px-5 pb-24 sm:px-8 print:p-0 print:pt-10">
         {/* ─────────── Lo primero se mira (v0.5): mapa, palabras y una lectura ─────────── */}
         {report.map && (
-          <section className="mb-20" aria-label="Dónde estás hoy">
+          <section className="print-break mb-20" aria-label="Dónde estás hoy">
             <h2 className="display mb-6 text-center text-[28px] sm:text-[36px]">Dónde estás hoy</h2>
             <InterestMapView map={report.map} />
           </section>
         )}
         {report.words && report.words.length >= 3 && (
-          <section className="mb-20" aria-label="Lo que más apareció">
+          <section className="print-break mb-20" aria-label="Lo que más apareció">
             <h2 className="display mb-7 text-center text-[28px] sm:text-[36px]">Lo que más apareció</h2>
             <WordCloud words={report.words} />
           </section>
@@ -216,7 +226,7 @@ export function ReportDocument({
             <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--text-muted)]">
               {report.engine.mode === "ia"
                 ? "La IA interpretó tus respuestas y buscó carreras solo entre las del catálogo verificado."
-                : "Se armó con las reglas del sistema, sin IA."}{" "}
+                : "Las carreras salieron de las reglas del sistema."}{" "}
               {report.engine.note}{" "}
               Es una herramienta de exploración: no es un test psicométrico validado, ni un diagnóstico, ni reemplaza una
               orientación profesional.
@@ -286,8 +296,8 @@ function CareerCard({
 }) {
   const fav = favorites?.has(r.careerId) ?? false;
   return (
-    <details open={open} className="glass print-break group rounded-[var(--radius-card)] p-6 sm:p-7">
-      <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
+    <details open={open} className="glass print-card group rounded-[var(--radius-card)] p-6 sm:p-7">
+      <summary className="print-keep flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
         <div>
           <p className="text-[13.5px] font-medium text-mint">{AFFINITY[r.level].label}</p>
           <h3 className="mt-1 text-[21px] font-semibold tracking-[-0.015em] sm:text-[24px]">{r.name}</h3>
@@ -355,10 +365,10 @@ function CareerCard({
       </div>
 
       <div className="mt-6 border-t border-white/10 pt-6">
-        <h4 className="text-[14px] font-semibold text-frost/90">Dónde estudiarla</h4>
+        <h4 className="print-keep text-[14px] font-semibold text-frost/90">Dónde estudiarla</h4>
         <ul className="mt-3 grid gap-3">
           {r.institutions.map((inst) => (
-            <li key={inst.institutionId} className="rounded-[var(--radius-panel)] border border-white/10 bg-white/[0.03] p-4">
+            <li key={inst.institutionId} className="print-break rounded-[var(--radius-panel)] border border-white/10 bg-white/[0.03] p-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <p className="text-[16px] font-semibold">{inst.shortName}</p>
                 <p className="text-[13px] text-[var(--text-faint)]">{inst.name}</p>
@@ -385,7 +395,7 @@ function CareerCard({
                 </div>
               ))}
               {inst.campuses.length > 0 && (
-                <p className="mt-3 text-[12.5px] text-[var(--text-faint)]">
+                <p className="no-print mt-3 text-[12.5px] text-[var(--text-faint)]">
                   Sedes de la institución: {inst.campuses.map((c) => c.address).join(" · ")}. Todavía no verificamos en cuál se dicta esta carrera.
                 </p>
               )}
@@ -408,7 +418,7 @@ function CareerCard({
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div>
+    <div className="print-break">
       <h4 className="mb-2 text-[14px] font-semibold text-frost/90">{title}</h4>
       {children}
     </div>
